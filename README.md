@@ -1,12 +1,14 @@
 # Matrix-Simulator
 
-Version: 1.2.0  
+Version: 1.3.0  
 Manufacturer: Ten Square Software  
 Type: Standalone GUI app (`juce_add_gui_app`) — not an AU/VST3 plugin
 
-Answers Universal Device Inquiry as a Matrix-1000, Matrix-6/6R (provisional),
-or Unknown Device over MIDI (IAC / OS MIDI). Useful for development and travel
-without Matrix hardware.
+Answers Universal Device Inquiry as a Matrix-1000, Matrix-6/6R (provisional
+inquiry), or Unknown Device over MIDI (IAC / OS MIDI). The realistic Matrix-6/6R
+profile stays silent on Inquiry and answers a Master-parameters request with a
+discovery-grade dump (Matrix-Control fallback path). Useful for development and
+travel without Matrix hardware.
 
 Scaffold follows Luthier-style multi-platform CMake (presets, artefacts copy,
 `.luthier.json` sidecar). Product code remains a GUI app.
@@ -108,15 +110,32 @@ build to the central Dropbox artefacts folder under `Standalone/`, for example:
 
 Paths are set in `CMakeLists.txt` / `CMakeUserPresets.json` (`ARTEFACTS_DIR_*`).
 
+### Unit tests
+
+Console target `Matrix-Simulator_Tests` (JUCE `UnitTest`). Build and run, for example on macOS Apple Silicon:
+
+```bash
+cmake --build --preset macos-debug-arm64 --target Matrix-Simulator_Tests
+./Builds/macOS/ARM/Debug/Matrix-Simulator_Tests_artefacts/Debug/Matrix-Simulator_Tests
+```
+
+Or from the build directory: `ctest -R Matrix-Simulator_Tests` (registered via `enable_testing` / `add_test` in `CMakeLists.txt`).
+
 ## Usage
 
 1. Enable a virtual MIDI path (macOS: **IAC Driver** in Audio MIDI Setup).
-2. Launch **Matrix-Simulator**. Choose **Synth Profile** (Matrix-1000, Matrix-6/6R provisional, or Unknown Device).
+2. Launch **Matrix-Simulator**. Choose **Synth Profile**:
+   - **Matrix-1000** — Device Inquiry reply member `02 00`
+   - **Matrix-6/6R (realistic)** — ignore Inquiry; answer Master-parameters request (Control discovery fallback)
+   - **Matrix-6/6R (provisional inquiry)** — Device Inquiry reply member `01 00` (no Master dump)
+   - **Unknown Device** — Device Inquiry reply member `00 00`
 3. Select **MIDI From** then **MIDI To**.
 4. Optional: **Options → Active MIDI Ports…** — checkboxes filter which ports appear in the combos.
 5. Point a host editor’s MIDI output at the simulator’s **MIDI From**, and its MIDI input at the simulator’s **MIDI To**.
    (With Matrix-Control, whose From/To labels stay synth-centric, that means crossing the port picks between the two apps.)
-6. Send Universal Device Inquiry; expect a Device ID reply matching the selected profile.
+6. Discovery with Matrix-Control:
+   - Inquiry-capable profiles (Matrix-1000, provisional 6/6R, Unknown): send Universal Device Inquiry; expect a Device ID reply matching the profile.
+   - Realistic Matrix-6/6R: Inquiry stays silent; after Control’s Inquiry timeout it requests Master parameters; the simulator replies with a 478-byte discovery Master dump so Control unlocks the Matrix-6 family (empty firmware version from Inquiry).
 
 ```
 Host editor Out  -->  Simulator "MIDI From"
@@ -127,12 +146,15 @@ Prefer distinct virtual buses for From vs To when possible.
 
 ## Protocol
 
+### Device Inquiry
+
 - Request: `F0 7E 7F 06 01 F7`
 - Reply: `F0 7E <chan> 06 02 10 06 00 <memb-lo> <memb-hi> <rev0..3> F7`
-- Manufacturer `10`, family `06 00` for all profiles. Member bytes by **Synth Profile**:
+- Manufacturer `10`, family `06 00` for Inquiry replies. Member bytes by **Synth Profile**:
   - Matrix-1000 → `02 00`
-  - Matrix-6/6R (provisional) → `01 00`
+  - Matrix-6/6R (provisional inquiry) → `01 00`
   - Unknown Device → `00 00` (Oberheim-family reply that is neither Matrix model)
+  - Matrix-6/6R (realistic) → **no Identity Reply** (Inquiry ignored; see Master below)
 - `<rev0..3>` = up to 4 ASCII digits, **right-justified** with leading spaces (no decimal
   point). UI stores unpadded digits (default `111` = human 1.11); wire example
   `111` → `20 31 31 31` (` 111`). Older simulator builds that sent a dotted string
@@ -140,10 +162,19 @@ Prefer distinct virtual buses for From vs To when possible.
 - Member / family bytes are defined only in `Source/DeviceInquiry.h`.
   Update them here if the Matrix Device Inquiry protocol bytes change.
 
+### Master parameters (realistic Matrix-6/6R only)
+
+- Request (Control discovery fallback): `F0 10 06 04 03 00 F7`
+- Reply: Oberheim Master dump `F0 10 06 03 … F7`, fixed wire length **478** (zero-filled
+  discovery stub; Control’s filter checks manufacturer `10`, device `06`, opcode `03H`,
+  EOX, and length — it does not decode Master content for identity).
+- Constants live in `Source/MatrixMaster.h` (not folded into Device Inquiry).
+- Other profiles ignore this Master request (same as other non-inquiry SysEx).
+
 ## Out of scope (for now)
 
-- Full patch / master dump emulation
-- Remote Parameter Edit / Program Change beyond ignore-or-log
-- Distinct Matrix-6R inquiry pattern
+- Full Master parameter semantics, patch dumps, Remote Parameter Edit, or MASTER EDIT / SPLIT
+  (discovery-grade Master dump for realistic 6/6R is in scope above)
+- Distinct Matrix-6R Device Inquiry member or separate product type from Master alone
 - Virtual MIDI setup beyond standard OS ports (IAC, loopMIDI, ALSA/JACK buses, etc.)
 - Shipping as a plugin or inside another product’s AU / VST3 / Standalone binary

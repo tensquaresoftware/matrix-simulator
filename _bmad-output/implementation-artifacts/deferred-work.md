@@ -55,3 +55,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-luthier-cross-platform-scaffold.md`
   summary: Harden artefacts copy against Dropbox sync races and Debug/Release overwriting the same Standalone path.
   evidence: Pre-existing Luthier copy semantics; acceptable for personal Dropbox workflow until a dedicated artefacts story.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-matrix-6-6r-launch-behavior.md`
+  summary: Unit-test the Main.cpp SysEx send path (Inquiry reply / Master dump actually leaving midiOutput_), not only planSysexResponse.
+  evidence: Matrix6LaunchBehaviorTests pin planner and helpers only; a sendMessageNow omission would stay green; project keeps IAC/MIDI ports out of unit tests and relies on human Control pairing.

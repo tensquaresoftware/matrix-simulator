@@ -7,10 +7,13 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "DeviceInquiry.h"
+#include "MatrixMaster.h"
+#include "SynthProfile.h"
 
 namespace
 {
     constexpr const char* kKeyProfileId = "synthProfileId";
+    constexpr const char* kKeyProfileIdsV2 = "synthProfileIdsV2";
     constexpr const char* kKeyFirmware = "firmwareVersion";
     constexpr const char* kKeyMidiToId = "midiToIdentifier";
     constexpr const char* kKeyMidiFromId = "midiFromIdentifier";
@@ -19,81 +22,7 @@ namespace
     constexpr const char* kKeyEnabledOutputs = "enabledOutputIds";
     constexpr const char* kKeyHasPortFilter = "hasPortFilter";
 
-    enum class DeviceProfile
-    {
-        kMatrix1000 = 0,
-        kMatrix6Provisional = 1,
-        kUnknownDevice = 2
-    };
-
-    DeviceProfile profileFromComboId(int comboId) noexcept
-    {
-        switch (comboId)
-        {
-            case 2:
-                return DeviceProfile::kMatrix6Provisional;
-            case 3:
-                return DeviceProfile::kUnknownDevice;
-            default:
-                return DeviceProfile::kMatrix1000;
-        }
-    }
-
-    int comboIdFromProfile(DeviceProfile profile) noexcept
-    {
-        switch (profile)
-        {
-            case DeviceProfile::kMatrix6Provisional:
-                return 2;
-            case DeviceProfile::kUnknownDevice:
-                return 3;
-            case DeviceProfile::kMatrix1000:
-                return 1;
-        }
-        return 1;
-    }
-
-    juce::String profileLabel(DeviceProfile profile)
-    {
-        switch (profile)
-        {
-            case DeviceProfile::kMatrix1000:
-                return "Matrix-1000";
-            case DeviceProfile::kMatrix6Provisional:
-                return "Matrix-6/6R (provisional inquiry)";
-            case DeviceProfile::kUnknownDevice:
-                return "Unknown Device";
-        }
-        return "Invalid profile";
-    }
-
-    juce::uint8 profileMemberLow(DeviceProfile profile) noexcept
-    {
-        switch (profile)
-        {
-            case DeviceProfile::kMatrix6Provisional:
-                return DeviceInquiry::kMatrix6MemberLow;
-            case DeviceProfile::kUnknownDevice:
-                return DeviceInquiry::kUnknownMemberLow;
-            case DeviceProfile::kMatrix1000:
-                return DeviceInquiry::kExpectedMemberLow;
-        }
-        return DeviceInquiry::kExpectedMemberLow;
-    }
-
-    juce::uint8 profileMemberHigh(DeviceProfile profile) noexcept
-    {
-        switch (profile)
-        {
-            case DeviceProfile::kMatrix6Provisional:
-                return DeviceInquiry::kMatrix6MemberHigh;
-            case DeviceProfile::kUnknownDevice:
-                return DeviceInquiry::kUnknownMemberHigh;
-            case DeviceProfile::kMatrix1000:
-                return DeviceInquiry::kExpectedMemberHigh;
-        }
-        return DeviceInquiry::kExpectedMemberHigh;
-    }
+    using DeviceProfile = SynthProfile::DeviceProfile;
 
     juce::String normalizeFirmwareVersion(const juce::String& raw)
     {
@@ -236,8 +165,9 @@ public:
         addAndMakeVisible(profileLabel_);
 
         profileBox_.addItem("Matrix-1000", 1);
-        profileBox_.addItem("Matrix-6/6R (provisional inquiry)", 2);
-        profileBox_.addItem("Unknown Device", 3);
+        profileBox_.addItem("Matrix-6/6R (realistic)", 2);
+        profileBox_.addItem("Matrix-6/6R (provisional inquiry)", 3);
+        profileBox_.addItem("Unknown Device", 4);
         profileBox_.setSelectedId(1, juce::dontSendNotification);
         profileBox_.addListener(this);
         addAndMakeVisible(profileBox_);
@@ -334,8 +264,18 @@ private:
         if (props == nullptr)
             return;
 
-        const auto profile = profileFromComboId(props->getIntValue(kKeyProfileId, 1));
-        profileBox_.setSelectedId(comboIdFromProfile(profile), juce::dontSendNotification);
+        int storedProfileId = props->getIntValue(kKeyProfileId, 1);
+        if (! props->getBoolValue(kKeyProfileIdsV2, false))
+        {
+            storedProfileId = SynthProfile::migrateLegacyProfileComboId(storedProfileId);
+            props->setValue(kKeyProfileId, storedProfileId);
+            props->setValue(kKeyProfileIdsV2, true);
+            props->saveIfNeeded();
+        }
+
+        const auto profile = SynthProfile::profileFromComboId(storedProfileId);
+        profileBox_.setSelectedId(SynthProfile::comboIdFromProfile(profile),
+                                  juce::dontSendNotification);
         profile_ = profile;
 
         const auto rawFirmware = props->getValue(kKeyFirmware, "111");
@@ -390,6 +330,7 @@ private:
             return;
 
         props->setValue(kKeyProfileId, profileBox_.getSelectedId());
+        props->setValue(kKeyProfileIdsV2, true);
         props->setValue(kKeyFirmware, normalizeFirmwareVersion(versionEditor_.getText()));
         props->setValue(kKeyMidiToId, savedMidiToId_);
         props->setValue(kKeyMidiFromId, savedMidiFromId_);
@@ -438,12 +379,12 @@ private:
     {
         if (box == &profileBox_)
         {
-            const auto profile = profileFromComboId(profileBox_.getSelectedId());
+            const auto profile = SynthProfile::profileFromComboId(profileBox_.getSelectedId());
             {
                 const juce::ScopedLock lock(stateLock_);
                 profile_ = profile;
             }
-            appendLog("Synth Profile set to " + profileLabel(profile));
+            appendLog("Synth Profile set to " + SynthProfile::profileLabel(profile));
             saveSettings();
             return;
         }
@@ -658,70 +599,131 @@ private:
 
         const juce::Component::SafePointer<SimulatorMainComponent> safeThis(this);
 
-        if (!DeviceInquiry::isDeviceInquiryRequest(framed))
-        {
-            juce::MessageManager::callAsync([safeThis, size = static_cast<int>(framed.getSize())]
-            {
-                if (safeThis != nullptr)
-                    safeThis->appendLog("Ignored non-inquiry SysEx (" + juce::String(size) + " bytes)");
-            });
-            return;
-        }
-
         DeviceProfile profile;
         juce::String version;
-        bool sent = false;
+        bool midiToOpen = false;
         {
             const juce::ScopedLock lock(stateLock_);
             profile = profile_;
             version = firmwareVersion_;
+            midiToOpen = midiOutput_ != nullptr;
+        }
 
-            if (midiOutput_ == nullptr)
-            {
+        const auto plan = SynthProfile::planSysexResponse(profile, framed, midiToOpen);
+
+        switch (plan)
+        {
+            case SynthProfile::SysexPlan::kIgnoreInquiry:
+                juce::MessageManager::callAsync([safeThis]
+                {
+                    if (safeThis != nullptr)
+                        safeThis->appendLog("Inquiry ignored (realistic Matrix-6/6R)");
+                });
+                return;
+
+            case SynthProfile::SysexPlan::kInquiryMidiToClosed:
                 juce::MessageManager::callAsync([safeThis]
                 {
                     if (safeThis != nullptr)
                         safeThis->appendLog("Inquiry received but MIDI To is not open");
                 });
                 return;
-            }
 
-            const auto reply = DeviceInquiry::encodeReply(
-                profileMemberLow(profile),
-                profileMemberHigh(profile),
-                version);
-
-            midiOutput_->sendMessageNow(juce::MidiMessage(reply.getData(),
-                                                          static_cast<int>(reply.getSize())));
-            sent = true;
-        }
-
-        if (! sent)
-            return;
-
-        juce::uint8 rev[4];
-        DeviceInquiry::packFirmwareVersionBytes(version, rev);
-        const auto label = profileLabel(profile);
-        const auto membLo = profileMemberLow(profile);
-        const auto membHi = profileMemberHigh(profile);
-        juce::MessageManager::callAsync([safeThis, label, membLo, membHi,
-                                         r0 = rev[0], r1 = rev[1], r2 = rev[2], r3 = rev[3]]
-        {
-            if (safeThis != nullptr)
-            {
-                const auto hexByte = [] (juce::uint8 b)
+            case SynthProfile::SysexPlan::kMasterMidiToClosed:
+                juce::MessageManager::callAsync([safeThis]
                 {
-                    return juce::String::toHexString(static_cast<int>(b)).paddedLeft('0', 2);
-                };
-                safeThis->appendLog(
-                    "Inquiry received -> replied as " + label
-                    + " (member "
-                    + hexByte(membLo) + " " + hexByte(membHi)
-                    + ", rev "
-                    + hexByte(r0) + " " + hexByte(r1) + " " + hexByte(r2) + " " + hexByte(r3)
-                    + ")");
+                    if (safeThis != nullptr)
+                        safeThis->appendLog("Master request received but MIDI To is not open");
+                });
+                return;
+
+            case SynthProfile::SysexPlan::kIgnoreOther:
+                juce::MessageManager::callAsync([safeThis, size = static_cast<int>(framed.getSize())]
+                {
+                    if (safeThis != nullptr)
+                        safeThis->appendLog("Ignored non-inquiry SysEx (" + juce::String(size) + " bytes)");
+                });
+                return;
+
+            case SynthProfile::SysexPlan::kSendInquiryReply:
+            {
+                {
+                    const juce::ScopedLock lock(stateLock_);
+                    if (midiOutput_ == nullptr)
+                    {
+                        juce::MessageManager::callAsync([safeThis]
+                        {
+                            if (safeThis != nullptr)
+                                safeThis->appendLog("Inquiry received but MIDI To is not open");
+                        });
+                        return;
+                    }
+
+                    const auto reply = DeviceInquiry::encodeReply(
+                        SynthProfile::profileMemberLow(profile),
+                        SynthProfile::profileMemberHigh(profile),
+                        version);
+
+                    midiOutput_->sendMessageNow(juce::MidiMessage(reply.getData(),
+                                                                  static_cast<int>(reply.getSize())));
+                }
+
+                juce::uint8 rev[4];
+                DeviceInquiry::packFirmwareVersionBytes(version, rev);
+                const auto label = SynthProfile::profileLabel(profile);
+                const auto membLo = SynthProfile::profileMemberLow(profile);
+                const auto membHi = SynthProfile::profileMemberHigh(profile);
+                juce::MessageManager::callAsync([safeThis, label, membLo, membHi,
+                                                 r0 = rev[0], r1 = rev[1], r2 = rev[2], r3 = rev[3]]
+                {
+                    if (safeThis != nullptr)
+                    {
+                        const auto hexByte = [] (juce::uint8 b)
+                        {
+                            return juce::String::toHexString(static_cast<int>(b)).paddedLeft('0', 2);
+                        };
+                        safeThis->appendLog(
+                            "Inquiry received -> replied as " + label
+                            + " (member "
+                            + hexByte(membLo) + " " + hexByte(membHi)
+                            + ", rev "
+                            + hexByte(r0) + " " + hexByte(r1) + " " + hexByte(r2) + " " + hexByte(r3)
+                            + ")");
+                    }
+                });
+                return;
             }
-        });
+
+            case SynthProfile::SysexPlan::kSendMasterDump:
+            {
+                {
+                    const juce::ScopedLock lock(stateLock_);
+                    if (midiOutput_ == nullptr)
+                    {
+                        juce::MessageManager::callAsync([safeThis]
+                        {
+                            if (safeThis != nullptr)
+                                safeThis->appendLog("Master request received but MIDI To is not open");
+                        });
+                        return;
+                    }
+
+                    const auto dump = MatrixMaster::encodeDiscoveryDump();
+                    midiOutput_->sendMessageNow(juce::MidiMessage(dump.getData(),
+                                                                  static_cast<int>(dump.getSize())));
+                }
+
+                juce::MessageManager::callAsync([safeThis]
+                {
+                    if (safeThis != nullptr)
+                        safeThis->appendLog(
+                            "Master request -> sent discovery Master dump ("
+                            + juce::String(static_cast<int>(MatrixMaster::kDiscoveryDumpWireLength))
+                            + " bytes)");
+                });
+                return;
+            }
+        }
     }
 
     void appendLog(const juce::String& line)

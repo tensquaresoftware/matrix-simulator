@@ -45,7 +45,7 @@ elseif(WIN32)
     endif()
 endif()
 
-project(Matrix-Simulator VERSION 1.2.0)
+project(Matrix-Simulator VERSION 1.3.0)
 
 # =============================================================================
 # ARTEFACTS COPY CONFIGURATION
@@ -141,6 +141,33 @@ target_link_libraries(Matrix-Simulator PRIVATE
     juce::juce_recommended_config_flags
     juce::juce_recommended_warning_flags
 )
+
+# Unit tests (juce::UnitTest) — dedicated console app, not linked into the GUI app.
+juce_add_console_app(Matrix-Simulator_Tests PRODUCT_NAME "Matrix-Simulator Tests")
+
+target_sources(Matrix-Simulator_Tests PRIVATE
+    Tests/TestMain.cpp
+    Tests/Unit/Matrix6LaunchBehaviorTests.cpp
+)
+
+target_include_directories(Matrix-Simulator_Tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source
+)
+
+target_compile_definitions(Matrix-Simulator_Tests PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_link_libraries(Matrix-Simulator_Tests PRIVATE
+    juce::juce_core
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_warning_flags
+)
+
+enable_testing()
+add_test(NAME Matrix-Simulator_Tests
+         COMMAND $<TARGET_FILE:Matrix-Simulator_Tests>)
 
 # =============================================================================
 # COPY TO CENTRAL ARTEFACTS FOLDER
