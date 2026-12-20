@@ -1,0 +1,42 @@
+---
+description: Couches JUCE — app juce_add_gui_app ; arbre Source plat
+globs: "**/*.{h,hpp,cpp}"
+alwaysApply: false
+---
+
+# Couches JUCE
+
+Profil JUCE seulement. CMake natif : ignorer.
+
+Ce dépôt est une **app JUCE** (`juce_add_gui_app`). Pas d’AU / VST3. Ce n’est pas un plugin `juce_add_plugin`. Le Standalone d’un plugin n’est **pas** ce profil.
+
+| Cible | CMake | Formats |
+|-------|--------|---------|
+| **Plugin JUCE** | `juce_add_plugin` | AU (Apple seulement) + VST3 + Standalone |
+| **App JUCE** | `juce_add_gui_app` | pas d’AU / VST3 |
+
+## Arbre réel
+
+Arbre plat, à garder dans ce lot :
+
+- `Source/Main.cpp` — fenêtre, MIDI, GUI, logs (~950 lignes)
+- `Source/DeviceInquiry.h`
+- `Source/SynthProfile.h`
+- `Source/MatrixMaster.h`
+- Pas de `Source/Core/`, `Source/GUI/`, ni `Source/App/`. Ne pas les inventer ici.
+
+## Sens des dépendances
+
+- `Main.cpp` peut inclure les headers protocole
+- Les headers protocole **n’incluent pas** la GUI : `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h` n’incluent que `juce_core` (et les autres headers protocole)
+- Pas de dépendance circulaire
+
+## App JUCE
+
+Pas de processeur plugin, pas de `processBlock`, pas d’exception `createEditor`.
+
+Cible d’architecture pack : `Source/App/` lance la fenêtre, `Source/GUI/` affiche, `Source/Core/` reste testable sans GUI. **Ce lot ne crée pas ces dossiers.** `Main.cpp` mélange déjà fenêtre, MIDI et GUI.
+
+## Porte
+
+Pas encore de porte pack. Pas de `Scripts/quality/check_core_gui_includes.py`. Pas de `quality-gate.json`. La séparation protocole / GUI se juge en revue.

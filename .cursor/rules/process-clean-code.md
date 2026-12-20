@@ -1,5 +1,5 @@
 ---
-description: Processus 3 phases, principes de design, limites Clean Code
+description: Processus 3 phases, principes de design, plafonds d’atelier pack
 alwaysApply: true
 ---
 
@@ -7,7 +7,7 @@ alwaysApply: true
 
 ## Avant tout code — 3 phases obligatoires
 
-1. **DESIGN** — SRP, duplication (DRY/WET), abstractions **YAGNI**, solution **KISS**, choix **ETC** (facile à modifier), noms explicites, dépendances, méthodes < 15 lignes.
+1. **DESIGN** — SRP, duplication (DRY/WET), abstractions **YAGNI**, solution **KISS**, choix **ETC** (facile à modifier), noms explicites, dépendances, plafonds d’atelier ci-dessous.
 2. **IMPLEMENTATION** — Suivre le design. Dépassement de limite → **STOP** et extraire.
 3. **AUTO-REVIEW** — SOLID + principes ci-dessous + limites. Échec → retour phase 1.
 
@@ -21,21 +21,27 @@ alwaysApply: true
 | **YAGNI** | Uniquement le besoin du story / FR en cours |
 | **ETC** | Chaque choix facilite le prochain changement probable |
 | **WET → DRY** | Dupliquer une fois OK ; factoriser quand duplication **stable** (≥ 2e occurrence confirmée) |
-| **Boy Scout** | Fichier touché un peu plus propre qu'à l'arrivée |
+| **Boy Scout** | Limité au diff du ticket. Dette historique = chore séparée |
 | **CQS** | Fonction = commande (mute) **ou** requête (lit) — pas les deux |
 
 **En cas de conflit :** correctness & thread-safety > KISS/YAGNI > SOLID > DRY prématuré.
 
-## Limites strictes (non négociables)
+## Plafonds d’atelier (réglages projet, pas Martin)
 
-| Métrique | Max |
+Mêmes chiffres que `clean-code.mdc`. Ne pas revenir au régime 15 lignes / 3 paramètres / complexité < 5 / indent 2 / classe 200.
+
+| Métrique | Plafond |
 |---|---|
-| Fonction / méthode | 15 lignes (20 si orchestration `show()` qui délègue) |
-| Classe | 200 lignes |
-| Paramètres | 3 (sinon struct dédiée) |
-| Complexité cyclomatique | < 5 |
-| Niveaux d'indentation | 2 |
-| Duplication | WET OK une fois ; extraire si stable (3e occurrence ou confirmée) |
+| Fonction Core / logique | ~40 lignes |
+| Fonction GUI / colle | ~50 lignes |
+| Paramètres (notre code) | 4 |
+| Complexité cyclomatique | 10 (12 si GUI / colle justifiée) |
+| Imbrication | 4 |
+| Fichier `.cpp` / header utile | ~400 lignes |
+
+200 lignes = cible de lecture. JUCE : ne pas réécrire les signatures framework pour le plafond de paramètres.
+
+`Source/Main.cpp` (~950 lignes) dépasse déjà ~400. Ne pas le découper « tant qu’on y est ».
 
 ## Signaux d'alarme
 
@@ -47,3 +53,5 @@ alwaysApply: true
 ## Règle d'or
 
 Une limite ou un principe ci-dessus échoue → ne pas présenter le code ; refactorer d'abord.
+
+Idéaux Martin : `clean-code-principles.mdc`. SOLID : `solid.mdc`.

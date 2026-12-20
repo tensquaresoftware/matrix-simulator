@@ -1,0 +1,34 @@
+---
+description: Avant de dire qu’une PR est mergeable, fetch, build local, tests console, constater l’absence de CI
+alwaysApply: true
+---
+
+# Merge-ready
+
+Adapté à Matrix-Simulator. Always-on : le déclencheur est une question, pas un fichier ouvert.
+
+Ce dépôt n’a **pas encore** de porte pack (`Scripts/quality/run_quality_gate.sh` n’existe pas) et **pas encore** de CI GitHub. Ne pas inventer un check `ci-success`.
+
+Quand Guillaume demande si une PR / un merge / une branche est prête pour `main` : ne pas répondre au feeling.
+
+1. `git fetch origin main`
+2. Build du preset local. Apple Silicon Debug :
+
+```bash
+cmake --preset macos-debug-arm64
+cmake --build --preset macos-debug-arm64
+cmake --build --preset macos-debug-arm64 --target Matrix-Simulator_Tests
+```
+
+3. Lancer les tests console :
+
+```bash
+./Builds/macOS/ARM/Debug/Matrix-Simulator_Tests_artefacts/Debug/Matrix-Simulator_Tests
+```
+
+Autre OS / arch : même esprit, preset et arbre `Builds/` correspondants. `ctest -R Matrix-Simulator_Tests` depuis le répertoire de build est aussi valable.
+
+4. GitHub : constater qu’il n’y a **pas** de workflow CI ni de check `ci-success` dans ce dépôt
+5. Verdict en français : oui / non / oui sous conditions, avec les preuves (build, tests, absence de CI)
+
+Ne pas créer de PR ni pusher sauf demande explicite.

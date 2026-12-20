@@ -1,0 +1,30 @@
+---
+description: Commentaires — esprit Martin, exceptions réalistes ; pas encore de porte lint
+alwaysApply: false
+globs: "**/*.{h,hpp,hh,cpp,cc,cxx,c,py,ts,tsx,js,jsx,mjs,cjs,astro,css,cmake}"
+---
+
+# Commentaires
+
+Martin : les commentaires sont au mieux un mal nécessaire. « Because they lie. Not always, and not intentionally, but too often. » Ce n’est **pas** une interdiction totale. Le titre « Comments Lie » n’est pas dans le livre.
+
+## Préférer le code
+
+- Un nom clair, une extraction, une variable explicative, plutôt qu’un commentaire qui raconte le *quoi*.
+- Ne pas commenter pour compenser un code obscur : nettoyer d’abord.
+- Supprimer le code commenté. L’historique Git suffit.
+
+## Exceptions autorisées
+
+- licence / copyright
+- intention (*pourquoi*), contrainte externe, argument ou retour d’une API qu’on ne peut pas changer
+- avertissement de conséquence
+- `TODO` / `FIXME` honnête (idéalement daté)
+- contrat public (en-tête d’API)
+- exception datée de sûreté (temps réel, `NOLINT` motivé)
+
+## État réel
+
+Ce dépôt n’a pas encore de porte pack, pas de `Scripts/quality/`, pas de CI GitHub. Cette règle s’applique en revue. Ne pas prétendre qu’un lint de commentaires tourne déjà.
+
+Commentaires source : anglais (`repo-language.mdc`).

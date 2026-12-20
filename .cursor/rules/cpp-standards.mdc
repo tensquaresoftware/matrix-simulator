@@ -1,0 +1,42 @@
+---
+description: Standards C++ — nommage, includes, anglais dans le code
+globs: "**/*.{h,hpp,hh,cpp,cc,cxx}"
+alwaysApply: false
+---
+
+# Standards C++
+
+C++20 (`CMAKE_CXX_STANDARD 20`). Ne pas monter en C++23 dans ce chantier.
+
+Allman, 4 espaces, `nullptr`, `const` avant le type : déjà dans la règle produit `cpp-juce-standards.mdc`. Ne pas inventer un second style.
+
+## Langue
+
+Anglais uniquement dans les sources : noms et commentaires.
+
+## Nommage
+
+- Variables / méthodes : `lowerCamelCase`
+- Types / namespaces : `PascalCase`
+- `enum class`, valeurs `k` (`SynthProfile::kMatrix1000`)
+- Constantes : `kMaxBufferSize`
+- Membres privés : suffixe `_` (`midiInput_`)
+- Pas de magie numérique : constante nommée
+
+## Fichiers
+
+- Headers / sources : `PascalCase` aligné sur le type principal, sauf convention déjà établie du dépôt (`Main.cpp`, `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h`)
+- Nouveaux dossiers : `kebab-case` seulement pour un **nouveau** dépôt ; ne pas renommer un arbre produit existant dans un ticket
+- Garder l’arbre plat `Source/`. Ne pas créer `Source/Core/`, `Source/GUI/` ni `Source/App/` dans un ticket ordinaire.
+
+## Includes
+
+1. Headers système C++
+2. JUCE ou OS / third-party
+3. Headers projet (depuis la racine d’include CMake, jamais `../../../`)
+
+Ligne vide entre groupes. Forward declarations dans le `.h` ; includes complets dans le `.cpp`. `#pragma once`.
+
+## Profil JUCE
+
+Voir `juce-layers.mdc` et `realtime.mdc`. Ne pas réécrire une signature JUCE pour le plafond de paramètres. Ce dépôt n’a pas encore de `quality-gate.json` ni de `param_allowlist`.

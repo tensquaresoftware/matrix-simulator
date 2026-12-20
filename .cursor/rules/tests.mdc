@@ -1,0 +1,37 @@
+---
+description: Tests — logique / protocole testée ; GUI surtout manuelle
+globs: "{Source/**,Tests/**}"
+alwaysApply: false
+---
+
+# Tests C++
+
+Garder aussi la règle produit `core-testing.mdc`.
+
+## Périmètre
+
+- **Tester** : logique, protocole Device Inquiry / Master, mapping `SynthProfile`, fonctions pures
+- **Ne pas prétendre tester en unitaire** : `paint()`, composants GUI, ports MIDI hardware / IAC
+- GUI : validation **manuelle** (app standalone, smoke)
+
+## Méthode
+
+Nouveau comportement de logique : test qui exprime le contrat. AAA (Arrange, Act, Assert). Un test = un comportement. Nom explicite.
+
+F.I.R.S.T. : rapide, indépendant, répétable, auto-validant, écrit avec le code.
+
+## État réel
+
+La suite existe déjà. Ne pas dire « quand une suite `Tests/` existe ».
+
+- Binaire console : `Matrix-Simulator_Tests` (`juce_add_console_app`)
+- Entrée : `Tests/TestMain.cpp`
+- Unitaire : `Tests/Unit/Matrix6LaunchBehaviorTests.cpp`
+- Headers testés : `Source/DeviceInquiry.h`, `Source/SynthProfile.h`, `Source/MatrixMaster.h`
+- CMake : `enable_testing()`, `add_test(NAME Matrix-Simulator_Tests …)`
+- Le binaire de tests lie `juce::juce_core`, pas la GUI
+- Enregistrer tout nouveau fichier de test dans `CMakeLists.txt`
+
+Pas de hardware ni de `sleep` dans les unitaires. Ne pas tester `paint()` ni les callbacks MIDI hardware en unitaire.
+
+Fin de tâche de code : builder le preset local, puis lancer `Matrix-Simulator_Tests`. Ce dépôt n’a pas encore de porte pack ni de CI GitHub.

@@ -1,0 +1,29 @@
+---
+description: Temps réel — app JUCE, callbacks MIDI ; pas de processBlock ; pas encore de porte
+globs: "**/*.{h,hpp,cpp}"
+alwaysApply: false
+---
+
+# Temps réel
+
+Ce dépôt est une **app** `juce_add_gui_app`, pas un plugin. Pas de `processBlock`. Pas d’exception `createEditor`.
+
+## Callbacks MIDI
+
+`Source/Main.cpp` : `SimulatorMainComponent` implémente `juce::MidiInputCallback`. `handleIncomingMidiMessage` tourne hors du thread message.
+
+- Ne pas appeler la GUI directement depuis ce callback
+- Autre thread → `juce::MessageManager::callAsync` (déjà utilisé pour les logs)
+- Pas d’allocation lourde inutile sur le chemin MIDI ; la sûreté gagne sur un plafond de lignes
+
+FIFO lock-free si c’est le contrat du projet. Ici l’état partagé passe par `stateLock_` (`juce::CriticalSection`) dans le callback : revue, pas une porte.
+
+## Règle (au-delà d’une liste)
+
+La **sûreté temps réel** gagne sur KISS, SOLID, et sur un plafond de lignes. Si une métrique force à obscurcir le chemin critique : garder le chemin clair, documenter l’exception datée.
+
+## Porte
+
+Pas encore de porte pack. Pas de `Scripts/quality/check_realtime.py`. Pas de `quality-gate.json`. Pas de CI GitHub.
+
+La preuve lock-free et l’absence de course ne sont pas automatisées. Pas de grep `new` sur tout le fichier.

@@ -1,0 +1,32 @@
+---
+description: SOLID — cinq lettres ; SRP = une raison de changer / un acteur ; pas de score linter
+alwaysApply: true
+---
+
+# SOLID
+
+Cinq principes. Pas de faux linter « score SOLID ».
+
+## SRP
+
+- *Clean Code* : un module a **une raison de changer**.
+- *Clean Architecture* : un module est responsable devant **un acteur**.
+- Ne **pas** écrire « une fonction fait une seule chose » comme définition du SRP. Cette règle de fonction existe ailleurs ; *Clean Architecture* dit que ce n’est pas le SRP.
+- Une classe peut avoir plusieurs fonctions et rester SRP si elles servent le même acteur.
+
+## Les quatre autres
+
+- **OCP** — ouvert à l’extension, fermé à la modification. En architecture : les dépendances de code source pointent vers ce qu’il faut protéger.
+- **LSP** — un sous-type doit pouvoir remplacer le type de base sans casser le contrat vu par l’appelant.
+- **ISP** — ne pas dépendre de ce qu’on n’utilise pas. Interfaces étroites.
+- **DIP** — la politique de haut niveau ne dépend pas des détails volatils. Les détails dépendent des abstractions.
+
+## Revue, pas encore de porte
+
+Ce dépôt n’a pas encore de porte pack, pas de `Scripts/quality/`, pas de CI GitHub.
+
+- Revue : **couches / DIP** (headers protocole ↛ GUI) et **taille de fichier** (~400 lignes utiles).
+- **OCP / LSP / ISP** : surtout en revue, pas en score automatique.
+- SRP (raison de changer / acteur) : revue. Les mots `Manager` / `Processor` / `Super` sont un signal de revue, pas un jeton interdit. Pas de score SOLID.
+
+`Source/Main.cpp` mélange déjà fenêtre, MIDI et GUI, et dépasse ~400 lignes. Dette historique : ne pas la remodeler dans un ticket qui ne l’agrandit pas.
