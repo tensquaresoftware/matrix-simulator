@@ -1,0 +1,10 @@
+{
+  "profile": "juce-app",
+  "scopes": ["Source/", "Tests/"],
+  "gui_markers": ["Source/Main.cpp"],
+  "glue_markers": [],
+  "core_roots": ["Source/DeviceInquiry", "Source/SynthProfile", "Source/MatrixMaster"],
+  "gui_include_needles": ["juce_gui_basics", "juce_gui_extra"],
+  "create_editor_files": [],
+  "realtime_callbacks": []
+}

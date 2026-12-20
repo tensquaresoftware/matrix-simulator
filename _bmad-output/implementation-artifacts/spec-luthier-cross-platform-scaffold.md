@@ -24,8 +24,8 @@ context:
 **Always:**
 - Stay a GUI app (`juce_add_gui_app`) with current sources.
 - JUCE: macOS `…/JUCE-9`; Windows/Linux `…/JUCE` (keep env/`JUCE_DIR` priority + standard fallbacks).
-- Artefacts copy ON by default to Program-Changer Dropbox paths; dest `{ARTEFACTS_DEST}/Standalone/Matrix-Simulator.{app,exe,}`.
-- Gui_app **build** tree has no `/Standalone/` under `*_artefacts/`; only the Dropbox **dest** uses `Standalone/`.
+- Artefacts copy ON by default to Program-Changer maintainer artefacts paths; dest `{ARTEFACTS_DEST}/Standalone/Matrix-Simulator.{app,exe,}`.
+- Gui_app **build** tree has no `/Standalone/` under `*_artefacts/`; only the maintainer artefacts **dest** uses `Standalone/`.
 - Keep C++20 and version `1.2.0`. English in repo files.
 
 **Ask First:** Changing JUCE path strategy, defaulting artefacts copy OFF, or converting to `juce_add_plugin` / AU/VST3.
@@ -58,7 +58,7 @@ context:
 
 **Execution:**
 - [x] `CMakeLists.txt` -- WIN32 generator, macOS arch guards, `ARTEFACTS_DIR_*` + `CopyToArtefactsDir` (gui_app source paths); no system VST3 copy
-- [x] `CMakeUserPresets.json` -- Full preset set (macOS arm64/x86_64/universal × D/R, Windows×4, Linux×2) with Dropbox `ARTEFACTS_DIR_*`
+- [x] `CMakeUserPresets.json` -- Full preset set (macOS arm64/x86_64/universal × D/R, Windows×4, Linux×2) with maintainer `ARTEFACTS_DIR_*`
 - [x] `.luthier.json` -- Sidecar: identity, JUCE/artefacts paths, C++20, no plugin formats
 - [x] `.vscode/*` -- Luthier cmake tasks; Build: App → `Matrix-Simulator`; Win/Linux launch paths
 - [x] `.gitignore` -- Merge Luthier entries; keep Matrix-specific ignores
@@ -68,7 +68,7 @@ context:
 **Acceptance Criteria:**
 - Given clean macOS tree, when `macos-debug-arm64` configure+build, then app still builds.
 - Given presets file, when listed on each OS, then that OS’s presets appear; file contains windows-* and linux-*.
-- Given artefacts ON after build, when checking Dropbox path for OS/arch, then `Standalone/Matrix-Simulator` artefact exists.
+- Given artefacts ON after build, when checking the maintainer artefacts path for OS/arch, then `Standalone/Matrix-Simulator` artefact exists.
 - Given `.luthier.json`, when read, then JUCE-9 macOS and Win/Linux `…/JUCE` match Always.
 - Given Source/, when compared to before, then no MIDI/UI rewrite and no `juce_add_plugin`.
 
@@ -95,7 +95,7 @@ No Rosetta presets (absent in Program-Changer); keep Intel-Rosetta **guards** if
 - Grep `CMakeLists.txt` — no `juce_add_plugin`, no VST3 elevated copy
 
 **Manual checks (if no CLI):**
-- On Windows/Linux later: matching preset configure+build; confirm Dropbox `Standalone/` copy
+- On Windows/Linux later: matching preset configure+build; confirm maintainer artefacts `Standalone/` copy
 
 ## Suggested Review Order
 

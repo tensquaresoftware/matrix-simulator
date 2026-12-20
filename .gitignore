@@ -33,6 +33,7 @@ cmake_install.cmake
 compile_commands.json
 install_manifest.txt
 Makefile
+CMakeUserPresets.json
 
 # Binaries
 *.app

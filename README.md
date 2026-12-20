@@ -10,8 +10,31 @@ profile stays silent on Inquiry and answers a Master-parameters request with a
 discovery-grade dump (Matrix-Control fallback path). Useful for development and
 travel without Matrix hardware.
 
-Scaffold follows Luthier-style multi-platform CMake (presets, artefacts copy,
+Scaffold follows Luthier-style multi-platform CMake (public presets,
 `.luthier.json` sidecar). Product code remains a GUI app.
+
+## First clone
+
+A stranger should be able to configure this tree without the maintainer disk.
+
+1. Install the prerequisites for your OS (below).
+2. Set `JUCE_DIR` if JUCE 9 is not in a standard location (`/Applications/JUCE`, `C:/Program Files/JUCE`, `/usr/local/JUCE`).
+3. Configure and build with a public preset from `CMakePresets.json`.
+4. Run CTest.
+5. Run the quality gate: `bash Scripts/quality/run_quality_gate.sh`.
+
+`CMakeUserPresets.json` stays local and is not in Git. Artefact copies are **opt-in and OFF by default**. Enable them only in a local user preset (`USER_COPY_TO_ARTEFACTS_DIR` and `ARTEFACTS_DIR` when copies are ON).
+
+Apple Silicon Debug example:
+
+```bash
+export JUCE_DIR=/path/to/JUCE
+cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64
+ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
+bash Scripts/quality/run_quality_gate.sh
+```
+
+Install gate dependencies once: `python3 -m pip install -r Scripts/quality/requirements.txt`.
 
 ## Build Instructions
 
@@ -24,33 +47,35 @@ Scaffold follows Luthier-style multi-platform CMake (presets, artefacts copy,
 - **CMake 4.2+** (required for the default `windows-debug` / `windows-release` presets targeting **Visual Studio 2026**)
 - **Visual Studio 2026** with **Desktop development with C++** workload (default presets)
 - **Legacy:** if you only have **Visual Studio 2022**, use CMake 3.22+ and select `windows-debug-vs2022` / `windows-release-vs2022`
-- JUCE at `C:/Users/Guillaume/Dev/SDKs/JUCE` (or set `JUCE_DIR`)
+- JUCE 9 installed at `C:/Program Files/JUCE` (or set `JUCE_DIR` if elsewhere)
+- Keep the project on an **ASCII-only** path (no accented or special characters in folder names). MSVC and JUCE's `.rc` resource step often fail on non-ASCII paths.
 
 #### macOS
 
 - macOS 13 or later
 - **Cursor** or **VS Code** with **CMake Tools**
 - CMake 3.22+, Ninja
-- JUCE 9 at `/Volumes/Guillaume/Dev/SDKs/JUCE-9` (or set `JUCE_DIR`)
+- JUCE 9 installed at `/Applications/JUCE` (or set `JUCE_DIR` if elsewhere)
 
 #### Linux
 
 - Linux (e.g. Ubuntu 22.04)
 - **Cursor** or **VS Code** with **CMake Tools**
 - CMake 3.22+, Ninja, GDB-capable toolchain (example: `sudo apt install ninja-build build-essential gdb`)
-- JUCE 9 at `/home/guillaume/Dev/SDKs/JUCE-9` (or set `JUCE_DIR`)
+- JUCE 9 installed at `/usr/local/JUCE` (or set `JUCE_DIR` if elsewhere)
 
 ### Environment Setup
 
-JUCE is resolved in order: CMake cache / `-DJUCE_DIR`, env `JUCE_DIR`, per-OS
-paths in `CMakeLists.txt`, then platform defaults (`/Applications/JUCE`,
-`C:/Program Files/JUCE`, `/usr/local/JUCE`).
+JUCE is resolved in order: CMake cache / `-DJUCE_DIR`, env `JUCE_DIR`, then
+platform defaults (`/Applications/JUCE`, `C:/Program Files/JUCE`, `/usr/local/JUCE`).
 
 ### Build
 
 Build directories are separated by platform and architecture
 (`Builds/Windows`, `Builds/macOS/ARM`, `Builds/macOS/Intel`,
 `Builds/macOS/Universal`, `Builds/Linux`) to avoid mixing outputs.
+
+Public presets live in `CMakePresets.json`.
 
 #### macOS Apple Silicon
 
@@ -64,6 +89,11 @@ App:
 `Builds/macOS/ARM/Debug/Matrix-Simulator_artefacts/Debug/Matrix-Simulator.app`
 
 #### macOS Intel
+
+These presets are native on Mac Intel. On Apple Silicon, configure is rejected;
+use an ARM preset (`macos-debug-arm64` / `macos-release-arm64`) or Universal.
+On Mac Intel, the Apple Silicon (ARM) presets are rejected at configure — stay
+on this Intel native flow.
 
 ```bash
 cmake --preset macos-debug-x86_64
@@ -101,25 +131,35 @@ App:
 
 ### Artefacts copy
 
-When `COPY_TO_ARTEFACTS_DIR` is ON (default), the built app is copied after
-build to the central Dropbox artefacts folder under `Standalone/`, for example:
+Copies are **OFF** by default. When `USER_COPY_TO_ARTEFACTS_DIR` is ON and
+`ARTEFACTS_DIR` is set locally (not in Git), the built app is copied after
+build under `{ARTEFACTS_DIR}/{OS}/…/Standalone/`, for example:
 
-- macOS ARM: `…/Artefacts/macOS/ARM/Standalone/Matrix-Simulator.app`
-- Windows: `…/Artefacts/Windows/Standalone/Matrix-Simulator.exe`
-- Linux: `…/Artefacts/Linux/Standalone/Matrix-Simulator`
+- macOS ARM: `…/macOS/ARM/Standalone/Matrix-Simulator.app`
+- Windows: `…/Windows/Standalone/Matrix-Simulator.exe`
+- Linux: `…/Linux/Standalone/Matrix-Simulator`
 
-Paths are set in `CMakeLists.txt` / `CMakeUserPresets.json` (`ARTEFACTS_DIR_*`).
+If copies are ON and `ARTEFACTS_DIR` is empty, configure fails.
 
 ### Unit tests
 
-Console target `Matrix-Simulator_Tests` (JUCE `UnitTest`). Build and run, for example on macOS Apple Silicon:
+Console target `Matrix-Simulator_Tests` (JUCE `UnitTest`). Public build presets
+build the app and the test binary. Example on macOS Apple Silicon:
 
 ```bash
-cmake --build --preset macos-debug-arm64 --target Matrix-Simulator_Tests
-./Builds/macOS/ARM/Debug/Matrix-Simulator_Tests_artefacts/Debug/Matrix-Simulator_Tests
+cmake --build --preset macos-debug-arm64
+ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
 ```
 
-Or from the build directory: `ctest -R Matrix-Simulator_Tests` (registered via `enable_testing` / `add_test` in `CMakeLists.txt`).
+GUI layout and IAC / OS MIDI ports stay manual checks.
+
+### Quality gate
+
+From the repo root:
+
+```bash
+bash Scripts/quality/run_quality_gate.sh
+```
 
 ## Usage
 

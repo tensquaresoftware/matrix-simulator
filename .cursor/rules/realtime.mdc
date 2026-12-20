@@ -1,5 +1,5 @@
 ---
-description: Temps réel — app JUCE, callbacks MIDI ; pas de processBlock ; pas encore de porte
+description: Temps réel — app JUCE, callbacks MIDI ; pas de processBlock
 globs: "**/*.{h,hpp,cpp}"
 alwaysApply: false
 ---
@@ -24,6 +24,6 @@ La **sûreté temps réel** gagne sur KISS, SOLID, et sur un plafond de lignes. 
 
 ## Porte
 
-Pas encore de porte pack. Pas de `Scripts/quality/check_realtime.py`. Pas de `quality-gate.json`. Pas de CI GitHub.
+`quality-gate.json` : `realtime_callbacks` vide — pas de `processBlock`. `Scripts/quality/check_realtime.py` reste dans la porte unique `bash Scripts/quality/run_quality_gate.sh`. `--all` temps réel est diagnostic.
 
 La preuve lock-free et l’absence de course ne sont pas automatisées. Pas de grep `new` sur tout le fichier.

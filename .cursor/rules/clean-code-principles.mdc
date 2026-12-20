@@ -22,6 +22,6 @@ Les livres de Martin décrivent une école, pas une loi universelle. Les **idéa
 - Dupliquer une fois est acceptable. DRY après duplication **confirmée**.
 - Priorité si les principes se heurtent : justesse et temps réel, puis KISS / YAGNI, puis SOLID, puis DRY.
 - L’IA n’autorise pas d’assouplir un plafond d’atelier. Ne pas revenir au régime 15 lignes / complexité < 5.
-- Les plafonds vivent dans `clean-code.mdc` et `process-clean-code.md`. Ce dépôt n’a pas encore de porte pack ni de CI GitHub.
+- Les plafonds vivent dans `clean-code.mdc` et sont appliqués par `bash Scripts/quality/run_quality_gate.sh`.
 
 Les chiffres 40 / 50 / 4 paramètres / complexité 10–12 / imbrication 4 / fichier ~400, s’ils s’appliquent, sont dans le pack famille C++ — ce ne sont pas des citations de Martin.

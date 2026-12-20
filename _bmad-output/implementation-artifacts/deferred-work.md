@@ -38,23 +38,19 @@
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-juce-9-sdk-path.md`
   summary: Guard against a leftover JUCE_DIR env/cache still selecting JUCE-8 while docs say JUCE 9.
-  evidence: CMake prefers -DJUCE_DIR / ENV{JUCE_DIR} before JUCE_DIR_MACOS; JUCE-8 still exists on disk beside JUCE-9.
+  evidence: CMake prefers cache / -DJUCE_DIR / ENV{JUCE_DIR} before standard installs; JUCE-8 can still sit on disk beside JUCE-9.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-juce-9-sdk-path.md`
   summary: Re-audit cpp-juce-standards deprecated-API bullets against JUCE 9 (e.g. Timer vs HighResolutionTimer).
   evidence: Only the version label was bumped; juce::Timer remains a first-class API in JUCE 9.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-luthier-cross-platform-scaffold.md`
-  summary: Add macOS Intel-Rosetta presets and fix arch FATAL regexes so they match real `…/Intel/Debug` binaryDirs.
-  evidence: Luthier/Program-Changer share the same gap; Design Notes intentionally omitted Rosetta presets for this story.
-
-- source_spec: `_bmad-output/implementation-artifacts/spec-luthier-cross-platform-scaffold.md`
   summary: Split Windows Debug/Release (and VS 2026 vs 2022) into distinct `binaryDir` trees to avoid generator cache clashes.
   evidence: Same shared `Builds/Windows` pattern as Luthier-generated projects; not introduced uniquely here.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-luthier-cross-platform-scaffold.md`
-  summary: Harden artefacts copy against Dropbox sync races and Debug/Release overwriting the same Standalone path.
-  evidence: Pre-existing Luthier copy semantics; acceptable for personal Dropbox workflow until a dedicated artefacts story.
+  summary: Harden artefacts copy against sync-folder races and Debug/Release overwriting the same Standalone path.
+  evidence: Pre-existing Luthier copy semantics; copies are now opt-in and OFF by default until a dedicated artefacts story.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-matrix-6-6r-launch-behavior.md`
   summary: Unit-test the Main.cpp SysEx send path (Inquiry reply / Master dump actually leaving midiOutput_), not only planSysexResponse.

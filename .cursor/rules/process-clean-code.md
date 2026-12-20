@@ -43,6 +43,8 @@ Mêmes chiffres que `clean-code.mdc`. Ne pas revenir au régime 15 lignes / 3 pa
 
 `Source/Main.cpp` (~950 lignes) dépasse déjà ~400. Ne pas le découper « tant qu’on y est ».
 
+Fin de tâche de code : `bash Scripts/quality/run_quality_gate.sh`. Si la porte échoue : corriger le finding. Ne pas assouplir les plafonds.
+
 ## Signaux d'alarme
 
 - « C'est un peu long mais ça va » → refactor

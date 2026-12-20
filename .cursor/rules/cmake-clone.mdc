@@ -1,43 +1,36 @@
 ---
-description: CMake clonable — cible pack ; état réel Matrix-Simulator encore non portable
+description: CMake clonable — presets publics, copies opt-in, pas de chemins machine
 globs: "{CMakeLists.txt,**/CMakeLists.txt,CMakePresets.json,CMakeUserPresets.json,*.cmake,cmake/**}"
 alwaysApply: false
 ---
 
 # CMake clone
 
-Écrire la **cible pack**. Dire l’**état réel**. Ne pas remodeler CMake, presets, README, `.gitignore` ni `.luthier.json` dans ce lot.
+La cible pack est maintenant l’état du dépôt.
 
-## Cible pack
-
-### Racine lisible
+## Racine lisible
 
 `CMakeLists.txt` court. Découper avant qu’il ne devienne un roman. Matrix-Control ~1651 lignes = anti-exemple. Templates Luthier = anti-exemple. Unitor ~200 lignes = ordre de grandeur acceptable pour un produit, pas un plafond magique.
 
-### Presets
+## Presets
 
 - `CMakePresets.json` **public**, versionné
 - `CMakeUserPresets.json` **hors Git** (`.gitignore`)
 - Pas de chemin machine dans un fichier versionné
-- JUCE : `JUCE_DIR` via environnement ou preset local
+- JUCE 9 : `JUCE_DIR` via environnement ou preset local ; pin CI `9.0.7`
 
-### Copies
+## Copies
 
-Copies vers dossiers système ou artefacts : **opt-in**, **OFF** par défaut. Une CI, quand elle existera, forcera OFF.
+Copies vers un dossier artefacts : **opt-in**, **OFF** par défaut. La CI force OFF. Si les copies artefacts sont ON et `ARTEFACTS_DIR` est vide : échec configure. Ce dépôt n’a pas de copie dossiers système.
 
-### Premier clone
+## Premier clone
 
-Le README dit : prérequis, `JUCE_DIR` si JUCE, `cmake --preset …`, build, tests. Un inconnu doit pouvoir configurer sans le disque du mainteneur.
+Le README dit : prérequis, `JUCE_DIR` si JUCE, `cmake --preset …`, build, tests, porte. Un inconnu doit pouvoir configurer sans le disque du mainteneur.
 
 Profil JUCE : arbres sous `Builds/`. App : `juce_add_gui_app`. Ne pas configurer dans `build/` à la racine.
 
-## État réel (2026-12-20)
+Gardes hôte : Apple Silicon rejette `Builds/macOS/Intel/` ; Mac Intel rejette `Builds/macOS/ARM/`. Universal reste autorisé. Pas de preset Rosetta public.
 
-- Pas de `CMakePresets.json`. Les presets vivent dans `CMakeUserPresets.json`, **versionné**
-- Chemins machine dans `CMakeLists.txt`, `CMakeUserPresets.json`, `.luthier.json`, `README.md`
-- Copies artefacts **ON** par défaut (`USER_COPY_TO_ARTEFACTS_DIR ON`)
-- `.gitignore` n’exclut pas `CMakeUserPresets.json`
-- Windows pointe encore `…/JUCE` ; macOS / Linux pointent `…/JUCE-9`
-- `.luthier.json` est un sidecar Luthier, pas un overlay BMad
+`windows-debug` / `windows-release` restent Visual Studio 2026.
 
-Le clone n’est **pas** encore portable. Ce lot n’y touche pas.
+`.luthier.json` est un sidecar Luthier, pas un overlay BMad.

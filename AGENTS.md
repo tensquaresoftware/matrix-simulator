@@ -4,13 +4,13 @@ Réponds à Guillaume en français. Code, identifiants, chemins, commandes : ang
 
 App JUCE 9 (`juce_add_gui_app`), C++20. Pas d’AU / VST3. Ce n’est pas un plugin `juce_add_plugin`. Le Standalone d’un plugin n’est pas ce profil.
 
-Arbre plat : `Source/Main.cpp`, `Source/DeviceInquiry.h`, `Source/SynthProfile.h`, `Source/MatrixMaster.h`. Pas de `Source/Core/`, `Source/GUI/`, ni `Source/App/`. `Main.cpp` mélange fenêtre, MIDI et GUI, et dépasse ~400 lignes (~950). Ne pas le découper dans ce lot.
+Arbre plat : `Source/Main.cpp`, `Source/DeviceInquiry.h`, `Source/SynthProfile.h`, `Source/MatrixMaster.h`. Pas de `Source/Core/`, `Source/GUI/`, ni `Source/App/`. `Main.cpp` mélange fenêtre, MIDI et GUI, et dépasse ~400 lignes (~950). Ne pas le découper tant que le diff ne le fait pas grossir.
 
 Tests console déjà là : `Matrix-Simulator_Tests` (`Tests/TestMain.cpp`, `Tests/Unit/Matrix6LaunchBehaviorTests.cpp`).
 
 `.luthier.json` est un sidecar Luthier, pas un overlay BMad.
 
-BMad est déjà installé. Garder les règles BMad produit. Ne pas coller l’overlay BMad pack dans ce lot.
+BMad est déjà installé. Garder les règles BMad produit. Ne pas coller l’overlay BMad pack.
 
 ## Règles
 
@@ -52,28 +52,38 @@ Ne pas ajouter `communication-fr.mdc` pack : `communication-fr.md` produit reste
 
 Le métier reste dans le dépôt.
 
-## Fin de tâche de code
+## Portes (fin de tâche de code)
 
-Ce lot n’ajoute pas de porte. Pas de `Scripts/quality/run_quality_gate.sh`. Pas de CI GitHub.
-
-Build du preset local, puis tests console. Apple Silicon Debug :
+Depuis la racine :
 
 ```bash
-cmake --preset macos-debug-arm64
-cmake --build --preset macos-debug-arm64
-cmake --build --preset macos-debug-arm64 --target Matrix-Simulator_Tests
-./Builds/macOS/ARM/Debug/Matrix-Simulator_Tests_artefacts/Debug/Matrix-Simulator_Tests
+bash Scripts/quality/run_quality_gate.sh
 ```
 
-Autre plateforme : preset correspondant dans `CMakeUserPresets.json`. Ne pas inventer une porte.
+Mêmes commandes qu’en CI. Seuils sur le **diff**, pas Boy Scout du fichier entier.
+
+Si une porte échoue : corriger le finding. Ne pas assouplir les plafonds.
+
+Build du preset local, puis CTest. Apple Silicon Debug :
+
+```bash
+cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64
+ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
+```
+
+Autre plateforme : preset correspondant dans `CMakePresets.json`.
 
 ## Construction
 
-Cible pack : presets publics, `CMakeUserPresets.json` hors Git, copies opt-in OFF, pas de chemin machine. Voir `cmake-clone.mdc`.
+- Presets publics : `CMakePresets.json`
+- `CMakeUserPresets.json` hors Git
+- Copies artefacts : opt-in, OFF par défaut
+- Pas de chemin machine commité
+- JUCE 9 : `JUCE_DIR` (env ou preset local), pin CI `9.0.7`
+- Tests : `Matrix-Simulator_Tests` via CTest
+- Voir `cmake-clone.mdc`
 
-État réel : `CMakeUserPresets.json` versionné, chemins machine commités, copies artefacts ON, Windows JUCE encore `…/JUCE`. Ce lot ne remodèle pas CMake.
-
-JUCE : `JUCE_DIR` (env ou preset local). Arbres sous `Builds/`.
+JUCE : `JUCE_DIR` (env ou cache). Arbres sous `Builds/`.
 
 ## Git
 

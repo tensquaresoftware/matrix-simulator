@@ -22,7 +22,7 @@ F.I.R.S.T. : rapide, indépendant, répétable, auto-validant, écrit avec le co
 
 ## État réel
 
-La suite existe déjà. Ne pas dire « quand une suite `Tests/` existe ».
+La suite existe déjà.
 
 - Binaire console : `Matrix-Simulator_Tests` (`juce_add_console_app`)
 - Entrée : `Tests/TestMain.cpp`
@@ -34,4 +34,4 @@ La suite existe déjà. Ne pas dire « quand une suite `Tests/` existe ».
 
 Pas de hardware ni de `sleep` dans les unitaires. Ne pas tester `paint()` ni les callbacks MIDI hardware en unitaire.
 
-Fin de tâche de code : builder le preset local, puis lancer `Matrix-Simulator_Tests`. Ce dépôt n’a pas encore de porte pack ni de CI GitHub.
+Fin de tâche de code : builder le preset local, `ctest`, puis `bash Scripts/quality/run_quality_gate.sh`.

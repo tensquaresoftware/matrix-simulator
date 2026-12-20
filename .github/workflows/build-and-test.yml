@@ -1,0 +1,163 @@
+# Matrix-Simulator CI — JUCE GUI app (juce_add_gui_app).
+# quality-gate runs Scripts/quality/run_quality_gate.sh (same as local).
+# ci-success: Matrix-Control pattern (always() + explicit failure).
+# JUCE pin: 9.0.7. Copies stay OFF. JUCE_DIR is the CI checkout.
+
+name: Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  JUCE_VERSION: "9.0.7"
+
+jobs:
+  quality-gate:
+    name: quality-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Install quality-gate dependencies
+        run: python3 -m pip install -r Scripts/quality/requirements.txt
+
+      - name: Run quality gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x Scripts/quality/run_quality_gate.sh
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1 || true
+            bash Scripts/quality/run_quality_gate.sh --base "origin/${{ github.base_ref }}"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+              && git rev-parse --verify "$BEFORE" >/dev/null 2>&1; then
+              bash Scripts/quality/run_quality_gate.sh --base "$BEFORE"
+            else
+              bash Scripts/quality/run_quality_gate.sh --base "HEAD~1"
+            fi
+          fi
+
+  build-and-test:
+    name: build-and-test (${{ matrix.os }})
+    needs: [quality-gate]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            preset: macos-debug-arm64
+            test_dir: Builds/macOS/ARM/Debug
+            artefacts: Builds/macOS/ARM/Debug/Matrix-Simulator_artefacts/Debug
+          - os: windows-latest
+            preset: windows-debug
+            test_dir: Builds/Windows
+            artefacts: Builds/Windows/Matrix-Simulator_artefacts/Debug
+          - os: ubuntu-latest
+            preset: linux-debug
+            test_dir: Builds/Linux/Debug
+            artefacts: Builds/Linux/Debug/Matrix-Simulator_artefacts/Debug
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache JUCE
+        id: cache-juce
+        uses: actions/cache@v5
+        with:
+          path: JUCE
+          key: juce-${{ env.JUCE_VERSION }}-${{ runner.os }}
+
+      - name: Checkout JUCE
+        if: steps.cache-juce.outputs.cache-hit != 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_VERSION }}
+          path: JUCE
+
+      - name: Ensure Ninja on macOS
+        if: runner.os == 'macOS'
+        run: command -v ninja >/dev/null || brew install ninja
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libasound2-dev \
+            libjack-jackd2-dev \
+            ladspa-sdk \
+            libcurl4-openssl-dev \
+            libfreetype6-dev \
+            libfontconfig1-dev \
+            libx11-dev \
+            libxi-dev \
+            libxcomposite-dev \
+            libxcursor-dev \
+            libxext-dev \
+            libxinerama-dev \
+            libxrandr-dev \
+            libxrender-dev \
+            libglu1-mesa-dev \
+            mesa-common-dev \
+            libegl-dev \
+            libglib2.0-dev
+
+      - name: Configure, build, test
+        shell: bash
+        env:
+          JUCE_DIR: ${{ github.workspace }}/JUCE
+        run: |
+          set -euo pipefail
+          cmake --preset "${{ matrix.preset }}" \
+            -DUSER_COPY_TO_ARTEFACTS_DIR=OFF
+          cmake --build --preset "${{ matrix.preset }}"
+          cmake --build --preset "${{ matrix.preset }}" --target Matrix-Simulator_Tests
+          ctest --test-dir "${{ matrix.test_dir }}" --output-on-failure -C Debug
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            test -d "${{ matrix.artefacts }}/Matrix-Simulator.app"
+          elif [ "${{ runner.os }}" = "Windows" ]; then
+            test -f "${{ matrix.artefacts }}/Matrix-Simulator.exe"
+          else
+            test -x "${{ matrix.artefacts }}/Matrix-Simulator"
+          fi
+
+  ci-success:
+    name: ci-success
+    needs: [quality-gate, build-and-test]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All required CI legs passed
+        env:
+          QUALITY_GATE: ${{ needs.quality-gate.result }}
+          BUILD_AND_TEST: ${{ needs.build-and-test.result }}
+        run: |
+          set -euo pipefail
+          echo "quality-gate=${QUALITY_GATE}"
+          echo "build-and-test=${BUILD_AND_TEST}"
+          if [ "${QUALITY_GATE}" != "success" ]; then
+            echo "A required job did not succeed."
+            exit 1
+          fi
+          if [ "${BUILD_AND_TEST}" != "success" ]; then
+            echo "build-and-test must succeed on every matrix leg."
+            exit 1
+          fi
+          echo "All required CI legs passed."

@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## Périmètre
 
-- **Tester** (quand une suite `Tests/` existe) : construction / parsing SysEx Device Inquiry, profils synth, helpers MIDI purs
+- **Tester** : construction / parsing SysEx Device Inquiry, profils synth, helpers MIDI purs (`Tests/` existe déjà : `Matrix-Simulator_Tests`)
 - **Ne pas tester** : composants GUI (`paint()`, layout), ports MIDI hardware / IAC réels
 - Enregistrer tout nouveau fichier de test dans le CMake des tests
 

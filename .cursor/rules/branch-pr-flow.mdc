@@ -5,16 +5,14 @@ alwaysApply: true
 
 # Flux branche → PR
 
-Adapté à Matrix-Simulator. Always-on. BMad déjà installé, sans overlay pack dans ce lot.
-
-Ce dépôt n’a **pas encore** de porte pack et **pas encore** de CI GitHub. Ne pas inventer un check `ci-success`.
+Adapté à Matrix-Simulator. Always-on. BMad déjà installé, sans overlay pack.
 
 Quand Guillaume demande une branche ou une feature hors `main` :
 
 1. Proposer un nom ; créer la branche seulement s’il confirme ou l’a déjà demandé
-2. Rappeler en une phrase : travail local → **une** PR Ready en fin → revue + build local + `Matrix-Simulator_Tests` → merge si la demande est explicite. Pas de CI GitHub à croiser pour l’instant
+2. Rappeler en une phrase : travail local → **une** PR Ready en fin → CI réelle (`ci-success`) → merge si PR **et** `main` sont verts
 3. Pas de draft PR « pour lancer la CI tôt », sauf demande explicite
 4. Pas de push / PR / merge sans demande
-5. Ne pas prétendre qu’une CI existe
+5. Ne pas inventer un check `ci-success` : il vient du workflow `.github/workflows/build-and-test.yml`
 
-Avant merge : suivre `merge-ready.mdc` (`git fetch`, build du preset local, `Matrix-Simulator_Tests`, constat d’absence de CI).
+Avant merge : suivre `merge-ready.mdc` (`git fetch`, porte, build local, build tests, `ctest`, CI `ci-success`).

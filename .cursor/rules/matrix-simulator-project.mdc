@@ -7,12 +7,12 @@ alwaysApply: true
 
 ## Environnement
 
-- macOS Tahoe, Xcode 26, CMake, **JUCE 9** sur macOS (`JUCE_DIR` / `…/JUCE-9` dans `CMakeLists.txt`) ; Windows/Linux → `…/JUCE`
-- Builds dans `Builds/` — **pas** `build/` à la racine ; presets Luthier-style (macOS / Windows / Linux)
+- macOS Tahoe, Xcode 26, CMake, **JUCE 9** (`JUCE_DIR` ou install standard)
+- Builds dans `Builds/` — **pas** `build/` à la racine ; presets publics `CMakePresets.json` (macOS / Windows / Linux)
 - Dossiers projet en **PascalCase** : `Source/`, `Docs/`, `Builds/`
 - IDE / agent : **Cursor Pro+**
 - Nature : app **standalone** GUI (`juce_add_gui_app`, pas un plugin VST/AU) — Device Inquiry MIDI
-- Sidecar `.luthier.json` + copie Artefacts Dropbox (`Standalone/`) après build
+- Sidecar `.luthier.json`. Copies artefacts opt-in, OFF par défaut. Linux JUCE : `JUCE_DIR` ou `/usr/local/JUCE`
 
 ## Git
 
@@ -32,9 +32,10 @@ alwaysApply: true
 - `README.md` — usage, protocole Device Inquiry, build multi-OS
 - `Source/DeviceInquiry.h` — octets protocole (SSOT member / family)
 - `Source/Main.cpp` — app, MIDI, UI
-- `CMakeLists.txt` — enregistrement des sources + copie Artefacts
-- `CMakeUserPresets.json` — presets par plateforme
+- `CMakeLists.txt` — enregistrement des sources + copie artefacts opt-in
+- `CMakePresets.json` — presets publics par plateforme
 - `.cursor/rules/` — standards communication, process, C++ / JUCE
+- Porte unique : `bash Scripts/quality/run_quality_gate.sh`
 
 ## Interdits fréquents (rappel)
 

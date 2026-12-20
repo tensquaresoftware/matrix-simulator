@@ -12,7 +12,7 @@ route: 'one-shot'
 
 **Problem:** Configure failed because the default macOS JUCE path pointed at a removed `…/SDKs/JUCE/` tree while the machine now has versioned folders `JUCE-8` and `JUCE-9`.
 
-**Approach:** Point `JUCE_DIR_MACOS` at `/Volumes/Guillaume/Dev/SDKs/JUCE-9` and update project agent notes from JUCE 8 to JUCE 9. Wipe the stale Debug build tree once so CMake is not pinned to the old JUCE-8 source path.
+**Approach:** Point the macOS JUCE default at the versioned JUCE-9 SDK folder on the maintainer volume and update project agent notes from JUCE 8 to JUCE 9. Wipe the stale Debug build tree once so CMake is not pinned to the old JUCE-8 source path.
 
 ## Suggested Review Order
 

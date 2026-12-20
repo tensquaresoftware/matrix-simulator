@@ -39,4 +39,4 @@ Ligne vide entre groupes. Forward declarations dans le `.h` ; includes complets 
 
 ## Profil JUCE
 
-Voir `juce-layers.mdc` et `realtime.mdc`. Ne pas réécrire une signature JUCE pour le plafond de paramètres. Ce dépôt n’a pas encore de `quality-gate.json` ni de `param_allowlist`.
+Voir `juce-layers.mdc` et `realtime.mdc`. Ne pas réécrire une signature JUCE pour le plafond de paramètres. Liste d’overrides : `quality-gate.json` → `param_allowlist` s’il est présent.

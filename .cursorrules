@@ -1,30 +1,42 @@
 # Project AI Assistant Notes
 
-This is a JUCE standalone GUI app built with CMake (no Projucer), with a
-Luthier-style multi-platform scaffold (presets, artefacts copy, `.luthier.json`).
+This is a JUCE 9 standalone GUI app built with CMake (no Projucer).
 It answers Universal Device Inquiry as a Matrix-1000 or Matrix-6 (provisional) over MIDI.
+Product type is `juce_add_gui_app` — not a VST3/AU plugin.
 
 ## Layout
 
-- `Source/` — application sources (`Main.cpp`, `DeviceInquiry.h`, …).
+- `Source/` — application sources (`Main.cpp`, `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h`).
+- `Tests/` — console unit tests (`Matrix-Simulator_Tests`).
 - `Assets/Icons/` — app icon PNG (`Matrix-Simulator-Icon.png`, macOS Dock via `ICON_BIG` in CMake).
 - `Docs/` — long-term project knowledge (PascalCase, like `Source/` and `Builds/`).
 - `CMakeLists.txt` — build configuration; register new `.cpp` files in `target_sources`.
-- `CMakeUserPresets.json` — per-platform CMake presets (macOS / Windows / Linux).
+- `CMakePresets.json` — public per-platform CMake presets (macOS / Windows / Linux).
+- `CMakeUserPresets.json` — local only, not in Git.
 - `.luthier.json` — write-only generation sidecar (metadata reference; not reloaded by Luthier).
 
 ## Build
 
-JUCE is located via the `JUCE_DIR` environment variable, per-OS paths in `CMakeLists.txt`
-(macOS JUCE-9, Windows/Linux JUCE), or a standard install path. Configure and build with
-the preset for your platform, for example:
+JUCE is located via the `JUCE_DIR` environment variable, or a standard install
+path (`/Applications/JUCE`, `C:/Program Files/JUCE`, `/usr/local/JUCE`).
+Configure and build with a public preset, for example:
 
 `cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64`
 
 Windows: `windows-debug` / `windows-release` (VS 2026) or `*-vs2022` legacy.  
 Linux: `linux-debug` / `linux-release`.
 
+Run tests with `ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure`.
 See `README.md` for usage and protocol notes.
+
+Copies to a central artefacts directory are opt-in and OFF by default.
+Enable them in a local `CMakeUserPresets.json` if needed (`USER_COPY_TO_ARTEFACTS_DIR`, `ARTEFACTS_DIR`).
+
+## Quality gate
+
+From the repo root:
+
+`bash Scripts/quality/run_quality_gate.sh`
 
 ## Conventions
 

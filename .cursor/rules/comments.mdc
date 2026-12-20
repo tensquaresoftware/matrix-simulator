@@ -1,5 +1,5 @@
 ---
-description: Commentaires — esprit Martin, exceptions réalistes ; pas encore de porte lint
+description: Commentaires — esprit Martin, exceptions réalistes ; la porte lint le diff
 alwaysApply: false
 globs: "**/*.{h,hpp,hh,cpp,cc,cxx,c,py,ts,tsx,js,jsx,mjs,cjs,astro,css,cmake}"
 ---
@@ -23,8 +23,10 @@ Martin : les commentaires sont au mieux un mal nécessaire. « Because they lie.
 - contrat public (en-tête d’API)
 - exception datée de sûreté (temps réel, `NOLINT` motivé)
 
-## État réel
+## Porte
 
-Ce dépôt n’a pas encore de porte pack, pas de `Scripts/quality/`, pas de CI GitHub. Cette règle s’applique en revue. Ne pas prétendre qu’un lint de commentaires tourne déjà.
+`Scripts/quality/lint_comments.py` lint le **diff**, pas tout l’arbre. Exceptions datées dans `comment-exceptions.txt`. Faux positifs possibles : corriger le commentaire ou dater l’exception, sans viser « zéro faux positif ».
+
+Porte unique : `bash Scripts/quality/run_quality_gate.sh`.
 
 Commentaires source : anglais (`repo-language.mdc`).
