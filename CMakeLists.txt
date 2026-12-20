@@ -45,7 +45,7 @@ elseif(WIN32)
     endif()
 endif()
 
-project(Matrix-Simulator VERSION 1.3.0)
+project(Matrix-Simulator VERSION 1.3.1)
 
 # =============================================================================
 # ARTEFACTS COPY CONFIGURATION
@@ -113,7 +113,7 @@ juce_add_gui_app(Matrix-Simulator
                  COMPANY_NAME "Ten Square Software"
                  BUNDLE_ID "com.tensquaresoftware.MatrixSimulator"
                  VERSION "${PROJECT_VERSION}"
-                 ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Icons/Matrix-Simulator-Logo.png")
+                 ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Icons/Matrix-Simulator-Icon.png")
 
 target_sources(Matrix-Simulator PRIVATE
     Source/Main.cpp

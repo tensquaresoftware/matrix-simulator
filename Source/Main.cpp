@@ -498,6 +498,37 @@ private:
             openSelectedPorts();
     }
 
+    /** JUCE CoreMIDI id is often "deviceUID endpointUID"; IAC reconnect can change deviceUID. */
+    static juce::String endpointToken(const juce::String& identifier)
+    {
+        const auto trimmed = identifier.trim();
+        const int space = trimmed.lastIndexOfChar(' ');
+        return space >= 0 ? trimmed.substring(space + 1).trim() : trimmed;
+    }
+
+    static bool sameEndpoint(const juce::String& left, const juce::String& right)
+    {
+        if (left.isEmpty() || right.isEmpty())
+            return false;
+        if (left == right)
+            return true;
+        const auto a = endpointToken(left);
+        const auto b = endpointToken(right);
+        return a.isNotEmpty() && a == b;
+    }
+
+    static int indexOfIdentifier(const juce::Array<juce::MidiDeviceInfo>& devices,
+                                 const juce::String& identifier)
+    {
+        for (int i = 0; i < devices.size(); ++i)
+            if (devices.getReference(i).identifier == identifier)
+                return i;
+        for (int i = 0; i < devices.size(); ++i)
+            if (sameEndpoint(devices.getReference(i).identifier, identifier))
+                return i;
+        return -1;
+    }
+
     static void selectByIdentifier(juce::ComboBox& box,
                                    const juce::Array<juce::MidiDeviceInfo>& filtered,
                                    const juce::String& identifier)
@@ -508,13 +539,11 @@ private:
             return;
         }
 
-        for (int i = 0; i < filtered.size(); ++i)
+        const int index = indexOfIdentifier(filtered, identifier);
+        if (index >= 0)
         {
-            if (filtered.getReference(i).identifier == identifier)
-            {
-                box.setSelectedItemIndex(i + 1, juce::dontSendNotification);
-                return;
-            }
+            box.setSelectedItemIndex(index + 1, juce::dontSendNotification);
+            return;
         }
 
         box.setSelectedId(1, juce::dontSendNotification);
@@ -527,8 +556,8 @@ private:
         const int fromIndex = midiFromBox_.getSelectedItemIndex() - 1;
         const int toIndex = midiToBox_.getSelectedItemIndex() - 1;
 
-        savedMidiFromId_.clear();
-        savedMidiToId_.clear();
+        const auto previousFromId = savedMidiFromId_;
+        const auto previousToId = savedMidiToId_;
 
         if (fromIndex >= 0 && fromIndex < filteredInputs_.size())
         {
@@ -544,6 +573,31 @@ private:
             {
                 appendLog("Failed to open MIDI From: " + device.name);
             }
+        }
+        else if (previousFromId.isNotEmpty())
+        {
+            // Combo fell back to (none) after IAC id prefix change — reopen by endpoint token.
+            const int match = indexOfIdentifier(allInputs_, previousFromId);
+            if (match >= 0)
+            {
+                const auto& device = allInputs_.getReference(match);
+                savedMidiFromId_ = device.identifier;
+                midiInput_ = juce::MidiInput::openDevice(device.identifier, this);
+                if (midiInput_ != nullptr)
+                {
+                    midiInput_->start();
+                    selectByIdentifier(midiFromBox_, filteredInputs_, savedMidiFromId_);
+                    appendLog("Listening on MIDI From: " + device.name);
+                }
+            }
+            else
+            {
+                savedMidiFromId_ = previousFromId;
+            }
+        }
+        else
+        {
+            savedMidiFromId_.clear();
         }
 
         if (toIndex >= 0 && toIndex < filteredOutputs_.size())
@@ -563,6 +617,33 @@ private:
             {
                 appendLog("Failed to open MIDI To: " + device.name);
             }
+        }
+        else if (previousToId.isNotEmpty())
+        {
+            const int match = indexOfIdentifier(allOutputs_, previousToId);
+            if (match >= 0)
+            {
+                const auto& device = allOutputs_.getReference(match);
+                savedMidiToId_ = device.identifier;
+                auto output = juce::MidiOutput::openDevice(device.identifier);
+                if (output != nullptr)
+                {
+                    {
+                        const juce::ScopedLock lock(stateLock_);
+                        midiOutput_ = std::move(output);
+                    }
+                    selectByIdentifier(midiToBox_, filteredOutputs_, savedMidiToId_);
+                    appendLog("Replying on MIDI To: " + device.name);
+                }
+            }
+            else
+            {
+                savedMidiToId_ = previousToId;
+            }
+        }
+        else
+        {
+            savedMidiToId_.clear();
         }
 
         const bool sameName = midiToBox_.getText() == midiFromBox_.getText()

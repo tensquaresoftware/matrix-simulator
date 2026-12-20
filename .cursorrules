@@ -7,7 +7,7 @@ It answers Universal Device Inquiry as a Matrix-1000 or Matrix-6 (provisional) o
 ## Layout
 
 - `Source/` — application sources (`Main.cpp`, `DeviceInquiry.h`, …).
-- `Assets/Icons/` — app icon PNG (macOS Dock via `ICON_BIG` in CMake).
+- `Assets/Icons/` — app icon PNG (`Matrix-Simulator-Icon.png`, macOS Dock via `ICON_BIG` in CMake).
 - `Docs/` — long-term project knowledge (PascalCase, like `Source/` and `Builds/`).
 - `CMakeLists.txt` — build configuration; register new `.cpp` files in `target_sources`.
 - `CMakeUserPresets.json` — per-platform CMake presets (macOS / Windows / Linux).
