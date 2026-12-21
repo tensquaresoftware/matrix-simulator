@@ -89,6 +89,10 @@ JUCE : `JUCE_DIR` (env ou cache). Arbres sous `Builds/`.
 
 Un changement produit visible se date dans CHANGELOG.md sous Unreleased.
 
+## Licence
+
+La licence du dépôt est `LICENSE` (PolyForm Noncommercial 1.0.0, plus le grant des binaires officiels). Ne pas réintroduire MIT.
+
 ## Git
 
 Commit, push, PR, merge : seulement sur demande explicite.

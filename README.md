@@ -2,6 +2,7 @@
 
 Version: 1.3.1  
 Changelog: [CHANGELOG.md](CHANGELOG.md)  
+License: [LICENSE](LICENSE)  
 Manufacturer: Ten Square Software  
 Type: Standalone GUI app (`juce_add_gui_app`) — not an AU/VST3 plugin
 
@@ -225,3 +226,18 @@ not wipe the selection to `(none)`.
 - Distinct Matrix-6R Device Inquiry member or separate product type from Master alone
 - Virtual MIDI setup beyond standard OS ports (IAC, loopMIDI, ALSA/JACK buses, etc.)
 - Shipping as a plugin or inside another product’s AU / VST3 / Standalone binary
+
+## License
+
+Matrix-Simulator source code is licensed under the
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0),
+with an **additional end-user grant** for official binaries. See [`LICENSE`](LICENSE).
+
+In plain terms:
+
+- **Official binaries** (website / GitHub Releases) are **free to use**, including for commercial music production, performance, teaching, and content creation.
+- **Source code** is public so others can learn from the project (students, hobbyists, non-commercial experiments).
+- **Commercial reuse of the source**, commercial redistribution, or competing products based on this work require a **separate agreement** with Ten Square Software.
+- Optional support via [GitHub Sponsors](https://github.com/sponsors/tensquaresoftware) / donations is welcome and does not change these terms.
+
+This is **source-available**, not OSI open source.
