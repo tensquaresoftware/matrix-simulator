@@ -14,6 +14,7 @@ Product type is `juce_add_gui_app` — not a VST3/AU plugin.
 - `CMakePresets.json` — public per-platform CMake presets (macOS / Windows / Linux).
 - `CMakeUserPresets.json` — local only, not in Git.
 - `.luthier.json` — write-only generation sidecar (metadata reference; not reloaded by Luthier).
+- `CHANGELOG.md` — living record of visible product changes under Unreleased.
 
 ## Build
 

@@ -1,6 +1,7 @@
 # Matrix-Simulator
 
 Version: 1.3.1  
+Changelog: [CHANGELOG.md](CHANGELOG.md)  
 Manufacturer: Ten Square Software  
 Type: Standalone GUI app (`juce_add_gui_app`) — not an AU/VST3 plugin
 
@@ -189,15 +190,6 @@ change), **MIDI From** / **MIDI To** should restore the last remembered ports
 automatically. Matching uses the stable endpoint unique-id token inside JUCE’s
 `deviceUID endpointUID` identifier string, so a changed deviceUID prefix does
 not wipe the selection to `(none)`.
-
-## Changelog
-
-### 1.3.1
-
-- Restore **MIDI From** / **MIDI To** after Virtual MIDI / IAC reconnect when
-  CoreMIDI changes the deviceUID prefix of JUCE port identifiers
-- Keep remembered port ids when the combo briefly falls back to `(none)` during
-  an offline gap, then reopen by endpoint token when devices return
 
 ## Protocol
 

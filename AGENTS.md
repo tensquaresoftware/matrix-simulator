@@ -85,6 +85,10 @@ Autre plateforme : preset correspondant dans `CMakePresets.json`.
 
 JUCE : `JUCE_DIR` (env ou cache). Arbres sous `Builds/`.
 
+## Changelog
+
+Un changement produit visible se date dans CHANGELOG.md sous Unreleased.
+
 ## Git
 
 Commit, push, PR, merge : seulement sur demande explicite.

@@ -30,6 +30,7 @@ alwaysApply: true
 ## Fichiers clés (lire avant d'implémenter)
 
 - `README.md` — usage, protocole Device Inquiry, build multi-OS
+- `CHANGELOG.md` — Keep a Changelog, section Unreleased
 - `Source/DeviceInquiry.h` — octets protocole (SSOT member / family)
 - `Source/Main.cpp` — app, MIDI, UI
 - `CMakeLists.txt` — enregistrement des sources + copie artefacts opt-in
