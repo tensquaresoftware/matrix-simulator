@@ -6,6 +6,8 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
+- Require each chantier to land on a dedicated branch; keep `main` for green PR merges.
+
 ## 1.4.0 - 2026-12-22
 
 - Relicense the repository under the PolyForm Noncommercial License 1.0.0, with an additional end-user grant for official Matrix-Simulator binaries.
