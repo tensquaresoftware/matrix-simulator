@@ -4,9 +4,9 @@ Réponds à Guillaume en français. Code, identifiants, chemins, commandes : ang
 
 App JUCE 9 (`juce_add_gui_app`), C++20. Pas d’AU / VST3. Ce n’est pas un plugin `juce_add_plugin`. Le Standalone d’un plugin n’est pas ce profil.
 
-Arbre plat : `Source/Main.cpp`, `Source/DeviceInquiry.h`, `Source/SynthProfile.h`, `Source/MatrixMaster.h`. Pas de `Source/Core/`, `Source/GUI/`, ni `Source/App/`. `Main.cpp` mélange fenêtre, MIDI et GUI, et dépasse ~400 lignes (~950). Ne pas le découper tant que le diff ne le fait pas grossir.
+Arbre plat sous `Source/` : `Main.cpp` lance la fenêtre ; `SimulatorMainComponent` porte l’UI ; `MidiSession` porte les ports et le callback MIDI ; `SimulatorSettings` porte les prefs ; `MidiPortSupportComponent` porte le filtre de ports. Protocole et identité : `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h`, `MidiPortIdentity.h`, `SysExMatch.h`. Pas de `Source/Core/`, `Source/GUI/`, ni `Source/App/`. Chaque fichier produit tient sous ~400 lignes utiles.
 
-Tests console déjà là : `Matrix-Simulator_Tests` (`Tests/TestMain.cpp`, `Tests/Unit/Matrix6LaunchBehaviorTests.cpp`).
+Tests console déjà là : `Matrix-Simulator_Tests` (`Tests/TestMain.cpp`, `Tests/Unit/Matrix6LaunchBehaviorTests.cpp`, `Tests/Unit/MidiPortIdentityTests.cpp`).
 
 `.luthier.json` est un sidecar Luthier, pas un overlay BMad.
 

@@ -26,8 +26,8 @@ La suite existe déjà.
 
 - Binaire console : `Matrix-Simulator_Tests` (`juce_add_console_app`)
 - Entrée : `Tests/TestMain.cpp`
-- Unitaire : `Tests/Unit/Matrix6LaunchBehaviorTests.cpp`
-- Headers testés : `Source/DeviceInquiry.h`, `Source/SynthProfile.h`, `Source/MatrixMaster.h`
+- Unitaire : `Tests/Unit/Matrix6LaunchBehaviorTests.cpp`, `Tests/Unit/MidiPortIdentityTests.cpp`
+- Headers testés : `Source/DeviceInquiry.h`, `Source/SynthProfile.h`, `Source/MatrixMaster.h`, `Source/MidiPortIdentity.h`, `Source/SysExMatch.h`
 - CMake : `enable_testing()`, `add_test(NAME Matrix-Simulator_Tests …)`
 - Le binaire de tests lie `juce::juce_core`, pas la GUI
 - Enregistrer tout nouveau fichier de test dans `CMakeLists.txt`

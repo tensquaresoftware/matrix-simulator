@@ -28,4 +28,4 @@ Cinq principes. Pas de faux linter « score SOLID ».
 - SRP (raison de changer / acteur) : revue. Les mots `Manager` / `Processor` / `Super` sont un signal de revue, pas un jeton interdit. Pas de score SOLID.
 - Revue courte obligatoire : `quality-review.mdc`. Une porte verte ne suffit plus.
 
-`Source/Main.cpp` mélange déjà fenêtre, MIDI et GUI, et dépasse ~400 lignes. Dette historique : ne pas la remodeler dans un ticket qui ne l’agrandit pas.
+`Main.cpp` lance la fenêtre. L’UI, les prefs et le MIDI vivent dans des unités nommées sous `Source/`. Un ticket ordinaire n’y remet pas plusieurs acteurs dans le même fichier.

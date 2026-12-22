@@ -1,6 +1,6 @@
 # Matrix-Simulator
 
-Version: 1.3.1  
+Version: 1.4.0  
 Changelog: [CHANGELOG.md](CHANGELOG.md)  
 License: [LICENSE](LICENSE)  
 Manufacturer: Ten Square Software  

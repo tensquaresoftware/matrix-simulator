@@ -25,7 +25,7 @@ Anglais uniquement dans les sources : noms et commentaires.
 
 ## Fichiers
 
-- Headers / sources : `PascalCase` aligné sur le type principal, sauf convention déjà établie du dépôt (`Main.cpp`, `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h`)
+- Headers / sources : `PascalCase` aligné sur le type principal, sauf convention déjà établie du dépôt (`Main.cpp`, `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h`, `MidiPortIdentity.h`, `SysExMatch.h`)
 - Nouveaux dossiers : `kebab-case` seulement pour un **nouveau** dépôt ; ne pas renommer un arbre produit existant dans un ticket
 - Garder l’arbre plat `Source/`. Ne pas créer `Source/Core/`, `Source/GUI/` ni `Source/App/` dans un ticket ordinaire.
 

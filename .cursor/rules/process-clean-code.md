@@ -41,7 +41,7 @@ Mêmes chiffres que `clean-code.mdc`. Ne pas revenir au régime 15 lignes / 3 pa
 
 200 lignes = cible de lecture. JUCE : ne pas réécrire les signatures framework pour le plafond de paramètres.
 
-`Source/Main.cpp` (~950 lignes) dépasse déjà ~400. Ne pas le découper « tant qu’on y est ».
+Les fichiers produit sous `Source/` et `Tests/` tiennent sous ~400 lignes utiles.
 
 Fin de tâche de code : `bash Scripts/quality/run_quality_gate.sh`. Si la porte échoue : corriger le finding. Ne pas assouplir les plafonds.
 

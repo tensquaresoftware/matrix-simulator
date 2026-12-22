@@ -2,6 +2,8 @@
 
 #include <juce_core/juce_core.h>
 
+#include "SysExMatch.h"
+
 /** Local Oberheim Matrix Master request / discovery-dump helpers.
     Constants mirrored from Matrix-Control discovery filter (reference only; not linked). */
 namespace MatrixMaster
@@ -25,16 +27,7 @@ namespace MatrixMaster
 
     inline bool isMasterParametersRequest(const juce::MemoryBlock& sysEx) noexcept
     {
-        if (sysEx.getSize() != kMasterRequestMessageLength)
-            return false;
-
-        const auto* data = static_cast<const juce::uint8*>(sysEx.getData());
-        for (size_t i = 0; i < kMasterRequestMessageLength; ++i)
-        {
-            if (data[i] != kMasterRequestMessage[i])
-                return false;
-        }
-        return true;
+        return SysExMatch::equals(sysEx, kMasterRequestMessage, kMasterRequestMessageLength);
     }
 
     /** Zero-filled discovery stub: F0 10 06 03 ... F7, length 478.

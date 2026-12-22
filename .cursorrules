@@ -6,7 +6,7 @@ Product type is `juce_add_gui_app` — not a VST3/AU plugin.
 
 ## Layout
 
-- `Source/` — application sources (`Main.cpp`, `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h`).
+- `Source/` — application sources (`Main.cpp`, `SimulatorMainComponent.*`, `MidiSession.*`, `SimulatorSettings.*`, `MidiPortSupportComponent.*`, `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h`, `MidiPortIdentity.h`, `SysExMatch.h`).
 - `Tests/` — console unit tests (`Matrix-Simulator_Tests`).
 - `Assets/Icons/` — app icon PNG (`Matrix-Simulator-Icon.png`, macOS Dock via `ICON_BIG` in CMake).
 - `Docs/` — long-term project knowledge (PascalCase, like `Source/` and `Builds/`).

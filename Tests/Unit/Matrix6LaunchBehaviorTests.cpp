@@ -50,17 +50,17 @@ private:
         beginTest("M-1000 Inquiry - send Identity Reply member 02 00");
 
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix1000, inquiryRequest(), true),
-            (int) SynthProfile::SysexPlan::kSendInquiryReply);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix1000, inquiryRequest(), true)),
+            static_cast<int>(SynthProfile::SysexPlan::kSendInquiryReply));
 
         const auto reply = DeviceInquiry::encodeReply(
             SynthProfile::profileMemberLow(SynthProfile::DeviceProfile::kMatrix1000),
             SynthProfile::profileMemberHigh(SynthProfile::DeviceProfile::kMatrix1000),
-            "111");
+            DeviceInquiry::kDefaultFirmwareDigits);
         const auto* data = static_cast<const juce::uint8*>(reply.getData());
-        expectEquals((int) data[8], (int) DeviceInquiry::kExpectedMemberLow);
-        expectEquals((int) data[9], (int) DeviceInquiry::kExpectedMemberHigh);
+        expectEquals(static_cast<int>(data[8]), static_cast<int>(DeviceInquiry::kExpectedMemberLow));
+        expectEquals(static_cast<int>(data[9]), static_cast<int>(DeviceInquiry::kExpectedMemberHigh));
     }
 
     void testUnknownInquiry()
@@ -68,17 +68,17 @@ private:
         beginTest("Unknown Inquiry - send Identity Reply member 00 00");
 
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kUnknownDevice, inquiryRequest(), true),
-            (int) SynthProfile::SysexPlan::kSendInquiryReply);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kUnknownDevice, inquiryRequest(), true)),
+            static_cast<int>(SynthProfile::SysexPlan::kSendInquiryReply));
 
         const auto reply = DeviceInquiry::encodeReply(
             SynthProfile::profileMemberLow(SynthProfile::DeviceProfile::kUnknownDevice),
             SynthProfile::profileMemberHigh(SynthProfile::DeviceProfile::kUnknownDevice),
-            "111");
+            DeviceInquiry::kDefaultFirmwareDigits);
         const auto* data = static_cast<const juce::uint8*>(reply.getData());
-        expectEquals((int) data[8], (int) DeviceInquiry::kUnknownMemberLow);
-        expectEquals((int) data[9], (int) DeviceInquiry::kUnknownMemberHigh);
+        expectEquals(static_cast<int>(data[8]), static_cast<int>(DeviceInquiry::kUnknownMemberLow));
+        expectEquals(static_cast<int>(data[9]), static_cast<int>(DeviceInquiry::kUnknownMemberHigh));
     }
 
     void testRealisticInquiryIgnored()
@@ -86,13 +86,13 @@ private:
         beginTest("Realistic 6/6R Inquiry - ignore (no Identity Reply)");
 
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix6Realistic, inquiryRequest(), true),
-            (int) SynthProfile::SysexPlan::kIgnoreInquiry);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix6Realistic, inquiryRequest(), true)),
+            static_cast<int>(SynthProfile::SysexPlan::kIgnoreInquiry));
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix6Realistic, inquiryRequest(), false),
-            (int) SynthProfile::SysexPlan::kIgnoreInquiry);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix6Realistic, inquiryRequest(), false)),
+            static_cast<int>(SynthProfile::SysexPlan::kIgnoreInquiry));
     }
 
     void testRealisticMasterDump()
@@ -100,13 +100,13 @@ private:
         beginTest("Realistic 6/6R Master - send 478-byte discovery dump");
 
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix6Realistic, masterRequest(), true),
-            (int) SynthProfile::SysexPlan::kSendMasterDump);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix6Realistic, masterRequest(), true)),
+            static_cast<int>(SynthProfile::SysexPlan::kSendMasterDump));
 
         const auto dump = MatrixMaster::encodeDiscoveryDump();
-        expectEquals((int) dump.getSize(),
-                     (int) MatrixMaster::kDiscoveryDumpWireLength);
+        expectEquals(static_cast<int>(dump.getSize()),
+                     static_cast<int>(MatrixMaster::kDiscoveryDumpWireLength));
     }
 
     void testProvisionalInquiry()
@@ -114,17 +114,17 @@ private:
         beginTest("Provisional 6 Inquiry - send Identity Reply member 01 00");
 
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix6Provisional, inquiryRequest(), true),
-            (int) SynthProfile::SysexPlan::kSendInquiryReply);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix6Provisional, inquiryRequest(), true)),
+            static_cast<int>(SynthProfile::SysexPlan::kSendInquiryReply));
 
         const auto reply = DeviceInquiry::encodeReply(
             SynthProfile::profileMemberLow(SynthProfile::DeviceProfile::kMatrix6Provisional),
             SynthProfile::profileMemberHigh(SynthProfile::DeviceProfile::kMatrix6Provisional),
-            "111");
+            DeviceInquiry::kDefaultFirmwareDigits);
         const auto* data = static_cast<const juce::uint8*>(reply.getData());
-        expectEquals((int) data[8], (int) DeviceInquiry::kMatrix6MemberLow);
-        expectEquals((int) data[9], (int) DeviceInquiry::kMatrix6MemberHigh);
+        expectEquals(static_cast<int>(data[8]), static_cast<int>(DeviceInquiry::kMatrix6MemberLow));
+        expectEquals(static_cast<int>(data[9]), static_cast<int>(DeviceInquiry::kMatrix6MemberHigh));
     }
 
     void testProvisionalAndOthersIgnoreMaster()
@@ -132,17 +132,17 @@ private:
         beginTest("Provisional / M-1000 / Unknown - Master request ignored");
 
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix6Provisional, masterRequest(), true),
-            (int) SynthProfile::SysexPlan::kIgnoreOther);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix6Provisional, masterRequest(), true)),
+            static_cast<int>(SynthProfile::SysexPlan::kIgnoreOther));
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix1000, masterRequest(), true),
-            (int) SynthProfile::SysexPlan::kIgnoreOther);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix1000, masterRequest(), true)),
+            static_cast<int>(SynthProfile::SysexPlan::kIgnoreOther));
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kUnknownDevice, masterRequest(), true),
-            (int) SynthProfile::SysexPlan::kIgnoreOther);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kUnknownDevice, masterRequest(), true)),
+            static_cast<int>(SynthProfile::SysexPlan::kIgnoreOther));
     }
 
     void testNonMatchingSysEx()
@@ -156,8 +156,8 @@ private:
                  SynthProfile::DeviceProfile::kUnknownDevice })
         {
             expectEquals(
-                (int) SynthProfile::planSysexResponse(profile, otherSysEx(), true),
-                (int) SynthProfile::SysexPlan::kIgnoreOther);
+                static_cast<int>(SynthProfile::planSysexResponse(profile, otherSysEx(), true)),
+                static_cast<int>(SynthProfile::SysexPlan::kIgnoreOther));
         }
     }
 
@@ -166,13 +166,13 @@ private:
         beginTest("MIDI To closed - Inquiry/Master plans report closed when applicable");
 
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix1000, inquiryRequest(), false),
-            (int) SynthProfile::SysexPlan::kInquiryMidiToClosed);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix1000, inquiryRequest(), false)),
+            static_cast<int>(SynthProfile::SysexPlan::kInquiryMidiToClosed));
         expectEquals(
-            (int) SynthProfile::planSysexResponse(
-                SynthProfile::DeviceProfile::kMatrix6Realistic, masterRequest(), false),
-            (int) SynthProfile::SysexPlan::kMasterMidiToClosed);
+            static_cast<int>(SynthProfile::planSysexResponse(
+                SynthProfile::DeviceProfile::kMatrix6Realistic, masterRequest(), false)),
+            static_cast<int>(SynthProfile::SysexPlan::kMasterMidiToClosed));
     }
 
     void testDiscoveryDumpShape()
@@ -183,16 +183,18 @@ private:
         expect(MatrixMaster::isMasterParametersRequest(
             juce::MemoryBlock(MatrixMaster::kMasterRequestMessage,
                               MatrixMaster::kMasterRequestMessageLength)));
-        expectEquals((int) dump.getSize(), 478);
+        expectEquals(static_cast<int>(dump.getSize()),
+                     static_cast<int>(MatrixMaster::kDiscoveryDumpWireLength));
         const auto* data = static_cast<const juce::uint8*>(dump.getData());
-        expectEquals((int) data[0], 0xF0);
-        expectEquals((int) data[1], 0x10);
-        expectEquals((int) data[2], 0x06);
-        expectEquals((int) data[3], 0x03);
-        expectEquals((int) data[477], 0xF7);
+        expectEquals(static_cast<int>(data[0]), static_cast<int>(MatrixMaster::kSysExStart));
+        expectEquals(static_cast<int>(data[1]), static_cast<int>(MatrixMaster::kManufacturer));
+        expectEquals(static_cast<int>(data[2]), static_cast<int>(MatrixMaster::kDeviceFamily));
+        expectEquals(static_cast<int>(data[3]), static_cast<int>(MatrixMaster::kOpcodeMasterDump));
+        expectEquals(static_cast<int>(data[MatrixMaster::kDiscoveryDumpWireLength - 1]),
+                     static_cast<int>(MatrixMaster::kSysExEnd));
 
         bool interiorZero = true;
-        for (size_t i = 4; i <= 476; ++i)
+        for (size_t i = 4; i < MatrixMaster::kDiscoveryDumpWireLength - 1; ++i)
         {
             if (data[i] != 0)
             {
@@ -207,23 +209,34 @@ private:
     {
         beginTest("Legacy prefs remap and combo id round-trip");
 
-        expectEquals(SynthProfile::migrateLegacyProfileComboId(1), 1);
-        expectEquals(SynthProfile::migrateLegacyProfileComboId(2), 3);
-        expectEquals(SynthProfile::migrateLegacyProfileComboId(3), 4);
-        expectEquals(SynthProfile::migrateLegacyProfileComboId(4), 4);
+        expectEquals(SynthProfile::migrateLegacyProfileComboId(SynthProfile::kComboMatrix1000),
+                     SynthProfile::kComboMatrix1000);
+        expectEquals(SynthProfile::migrateLegacyProfileComboId(SynthProfile::kLegacyComboMatrix6Provisional),
+                     SynthProfile::kComboMatrix6Provisional);
+        expectEquals(SynthProfile::migrateLegacyProfileComboId(SynthProfile::kLegacyComboUnknownDevice),
+                     SynthProfile::kComboUnknownDevice);
+        expectEquals(SynthProfile::migrateLegacyProfileComboId(SynthProfile::kComboUnknownDevice),
+                     SynthProfile::kComboUnknownDevice);
 
         using DP = SynthProfile::DeviceProfile;
-        expectEquals((int) SynthProfile::profileFromComboId(1), (int) DP::kMatrix1000);
-        expectEquals((int) SynthProfile::profileFromComboId(2), (int) DP::kMatrix6Realistic);
-        expectEquals((int) SynthProfile::profileFromComboId(3), (int) DP::kMatrix6Provisional);
-        expectEquals((int) SynthProfile::profileFromComboId(4), (int) DP::kUnknownDevice);
+        expectEquals(static_cast<int>(SynthProfile::profileFromComboId(SynthProfile::kComboMatrix1000)),
+                     static_cast<int>(DP::kMatrix1000));
+        expectEquals(static_cast<int>(SynthProfile::profileFromComboId(SynthProfile::kComboMatrix6Realistic)),
+                     static_cast<int>(DP::kMatrix6Realistic));
+        expectEquals(static_cast<int>(SynthProfile::profileFromComboId(SynthProfile::kComboMatrix6Provisional)),
+                     static_cast<int>(DP::kMatrix6Provisional));
+        expectEquals(static_cast<int>(SynthProfile::profileFromComboId(SynthProfile::kComboUnknownDevice)),
+                     static_cast<int>(DP::kUnknownDevice));
 
-        expectEquals(SynthProfile::comboIdFromProfile(DP::kMatrix1000), 1);
-        expectEquals(SynthProfile::comboIdFromProfile(DP::kMatrix6Realistic), 2);
-        expectEquals(SynthProfile::comboIdFromProfile(DP::kMatrix6Provisional), 3);
-        expectEquals(SynthProfile::comboIdFromProfile(DP::kUnknownDevice), 4);
+        expectEquals(SynthProfile::comboIdFromProfile(DP::kMatrix1000), SynthProfile::kComboMatrix1000);
+        expectEquals(SynthProfile::comboIdFromProfile(DP::kMatrix6Realistic),
+                     SynthProfile::kComboMatrix6Realistic);
+        expectEquals(SynthProfile::comboIdFromProfile(DP::kMatrix6Provisional),
+                     SynthProfile::kComboMatrix6Provisional);
+        expectEquals(SynthProfile::comboIdFromProfile(DP::kUnknownDevice),
+                     SynthProfile::kComboUnknownDevice);
 
-        for (int id = 1; id <= 4; ++id)
+        for (int id = SynthProfile::kComboMatrix1000; id <= SynthProfile::kComboUnknownDevice; ++id)
             expectEquals(SynthProfile::comboIdFromProfile(SynthProfile::profileFromComboId(id)), id);
     }
 };

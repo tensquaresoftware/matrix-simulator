@@ -1,9 +1,9 @@
 {
   "profile": "juce-app",
   "scopes": ["Source/", "Tests/"],
-  "gui_markers": ["Source/Main.cpp"],
+  "gui_markers": ["Source/Main.cpp", "Source/MidiSession", "Source/MidiPortSupportComponent", "Source/SimulatorMainComponent"],
   "glue_markers": [],
-  "core_roots": ["Source/DeviceInquiry", "Source/SynthProfile", "Source/MatrixMaster"],
+  "core_roots": ["Source/DeviceInquiry", "Source/SynthProfile", "Source/MatrixMaster", "Source/MidiPortIdentity", "Source/SimulatorSettings", "Source/SysExMatch"],
   "gui_include_needles": ["juce_gui_basics", "juce_gui_extra"],
   "create_editor_files": [],
   "realtime_callbacks": []

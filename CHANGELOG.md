@@ -6,7 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
-- Relicense the repository under the PolyForm Noncommercial License 1.0.0, with an additional end-user grant for official Matrix-Simulator binaries. No version bump.
+## 1.4.0 - 2026-12-22
+
+- Relicense the repository under the PolyForm Noncommercial License 1.0.0, with an additional end-user grant for official Matrix-Simulator binaries.
+- Refactor quality: split MIDI ports, settings, and UI into named Source units; keep Inquiry / Master behaviour unchanged.
 
 ## 1.3.1 - 2026-12-20
 

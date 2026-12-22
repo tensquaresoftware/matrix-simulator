@@ -32,7 +32,9 @@ alwaysApply: true
 - `README.md` — usage, protocole Device Inquiry, build multi-OS
 - `CHANGELOG.md` — Keep a Changelog, section Unreleased
 - `Source/DeviceInquiry.h` — octets protocole (SSOT member / family)
-- `Source/Main.cpp` — app, MIDI, UI
+- `Source/Main.cpp` — lancement et fenêtre
+- `Source/MidiSession.*` — ports MIDI et callback
+- `Source/SimulatorSettings.*` — prefs
 - `CMakeLists.txt` — enregistrement des sources + copie artefacts opt-in
 - `CMakePresets.json` — presets publics par plateforme
 - `.cursor/rules/` — standards communication, process, C++ / JUCE

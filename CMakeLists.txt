@@ -31,7 +31,7 @@ elseif(WIN32)
     endif()
 endif()
 
-project(Matrix-Simulator VERSION 1.3.1)
+project(Matrix-Simulator VERSION 1.4.0)
 
 option(USER_COPY_TO_ARTEFACTS_DIR "Copy build outputs to ARTEFACTS_DIR after build" OFF)
 set(ARTEFACTS_DIR "" CACHE PATH "Central artefacts destination used only when USER_COPY_TO_ARTEFACTS_DIR=ON")
@@ -71,6 +71,10 @@ juce_add_gui_app(Matrix-Simulator
 
 target_sources(Matrix-Simulator PRIVATE
     Source/Main.cpp
+    Source/MidiPortSupportComponent.cpp
+    Source/MidiSession.cpp
+    Source/SimulatorMainComponent.cpp
+    Source/SimulatorSettings.cpp
 )
 
 target_include_directories(Matrix-Simulator PRIVATE
@@ -102,6 +106,7 @@ juce_add_console_app(Matrix-Simulator_Tests PRODUCT_NAME "Matrix-Simulator Tests
 target_sources(Matrix-Simulator_Tests PRIVATE
     Tests/TestMain.cpp
     Tests/Unit/Matrix6LaunchBehaviorTests.cpp
+    Tests/Unit/MidiPortIdentityTests.cpp
 )
 
 target_include_directories(Matrix-Simulator_Tests PRIVATE

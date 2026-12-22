@@ -27,16 +27,23 @@ namespace SynthProfile
         kIgnoreOther
     };
 
+    constexpr int kComboMatrix1000 = 1;
+    constexpr int kComboMatrix6Realistic = 2;
+    constexpr int kComboMatrix6Provisional = 3;
+    constexpr int kComboUnknownDevice = 4;
+    constexpr int kLegacyComboMatrix6Provisional = 2;
+    constexpr int kLegacyComboUnknownDevice = 3;
+
     /** Combo IDs: 1=M-1000, 2=6/6R realistic, 3=6/6R provisional, 4=Unknown. */
     inline DeviceProfile profileFromComboId(int comboId) noexcept
     {
         switch (comboId)
         {
-            case 2:
+            case kComboMatrix6Realistic:
                 return DeviceProfile::kMatrix6Realistic;
-            case 3:
+            case kComboMatrix6Provisional:
                 return DeviceProfile::kMatrix6Provisional;
-            case 4:
+            case kComboUnknownDevice:
                 return DeviceProfile::kUnknownDevice;
             default:
                 return DeviceProfile::kMatrix1000;
@@ -48,24 +55,24 @@ namespace SynthProfile
         switch (profile)
         {
             case DeviceProfile::kMatrix6Realistic:
-                return 2;
+                return kComboMatrix6Realistic;
             case DeviceProfile::kMatrix6Provisional:
-                return 3;
+                return kComboMatrix6Provisional;
             case DeviceProfile::kUnknownDevice:
-                return 4;
+                return kComboUnknownDevice;
             case DeviceProfile::kMatrix1000:
-                return 1;
+                return kComboMatrix1000;
         }
-        return 1;
+        return kComboMatrix1000;
     }
 
     /** Prefs before synthProfileIdsV2: 1=M-1000, 2=provisional, 3=Unknown. */
     inline int migrateLegacyProfileComboId(int storedId) noexcept
     {
-        if (storedId == 2)
-            return 3;
-        if (storedId == 3)
-            return 4;
+        if (storedId == kLegacyComboMatrix6Provisional)
+            return kComboMatrix6Provisional;
+        if (storedId == kLegacyComboUnknownDevice)
+            return kComboUnknownDevice;
         return storedId;
     }
 

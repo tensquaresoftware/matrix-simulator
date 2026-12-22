@@ -29,7 +29,7 @@ JUCE / Win32 : ne pas réécrire les signatures framework pour le plafond de par
 
 Uniquement la zone du ticket. Un fichier historique trop long, si le diff ne l’agrandit pas, n’est pas à « nettoyer tant qu’on y est ». Dette = chore séparée.
 
-`Source/Main.cpp` (~950 lignes) dépasse déjà ~400. Ne pas le découper tant que le diff ne le fait pas grossir.
+Les fichiers produit sous `Source/` et `Tests/` tiennent sous ~400 lignes utiles. `Main.cpp` reste le point d’entrée / colle, plus mince.
 
 ## Croissance de classe
 

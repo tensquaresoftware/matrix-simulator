@@ -19,28 +19,31 @@ Ce dépôt est une **app JUCE** (`juce_add_gui_app`). Pas d’AU / VST3. Ce n’
 
 Arbre plat, à garder :
 
-- `Source/Main.cpp` — fenêtre, MIDI, GUI, logs (~950 lignes). GUI / colle.
-- `Source/DeviceInquiry.h`
-- `Source/SynthProfile.h`
-- `Source/MatrixMaster.h`
+- `Source/Main.cpp` — lancement et fenêtre. GUI / colle.
+- `Source/SimulatorMainComponent.*` — UI principale. GUI / colle.
+- `Source/MidiPortSupportComponent.*` — filtre Active MIDI Ports. GUI / colle.
+- `Source/MidiSession.*` — ports MIDI et callback. GUI / colle.
+- `Source/SimulatorSettings.*` — prefs et migrations. Testable sans GUI.
+- `Source/DeviceInquiry.h`, `Source/SynthProfile.h`, `Source/MatrixMaster.h`
+- `Source/MidiPortIdentity.h`, `Source/SysExMatch.h`
 - Pas de `Source/Core/`, `Source/GUI/`, ni `Source/App/`. Ne pas les inventer ici.
 
 ## Sens des dépendances
 
-- `Main.cpp` peut inclure les headers protocole
-- Les headers protocole **n’incluent pas** la GUI : `DeviceInquiry.h`, `SynthProfile.h`, `MatrixMaster.h` n’incluent que `juce_core` (et les autres headers protocole)
+- La GUI peut inclure les headers protocole et `MidiSession`
+- Les headers Core **n’incluent pas** la GUI : protocole, identité de port, match SysEx, prefs
 - Pas de dépendance circulaire
 
 ## App JUCE
 
 Pas de processeur plugin, pas de `processBlock`, pas d’exception `createEditor`.
 
-Cible d’architecture pack : `Source/App/` lance la fenêtre, `Source/GUI/` affiche, `Source/Core/` reste testable sans GUI. **Ce dépôt ne crée pas ces dossiers.** `Main.cpp` mélange déjà fenêtre, MIDI et GUI.
+Cible d’architecture pack : `Source/App/` lance la fenêtre, `Source/GUI/` affiche, `Source/Core/` reste testable sans GUI. **Ce dépôt ne crée pas ces dossiers.** Les unités restent plates sous `Source/`.
 
 ## Porte
 
-`quality-gate.json` utilise les préfixes protocole réels `startswith` : `Source/DeviceInquiry`, `Source/SynthProfile`, `Source/MatrixMaster`. Ne pas mettre `Source/` entier (`Main.cpp` serait classé Core).
+`quality-gate.json` utilise les préfixes Core réels `startswith` : `Source/DeviceInquiry`, `Source/SynthProfile`, `Source/MatrixMaster`, `Source/MidiPortIdentity`, `Source/SimulatorSettings`, `Source/SysExMatch`. Ne pas mettre `Source/` entier (la GUI serait classée Core).
 
-`gui_markers` : `Source/Main.cpp`. `create_editor_files` : `[]`.
+`gui_markers` : `Source/Main.cpp`, `Source/MidiSession`, `Source/MidiPortSupportComponent`, `Source/SimulatorMainComponent`. `create_editor_files` : `[]`.
 
 `Scripts/quality/check_core_gui_includes.py` échoue si un fichier Core inclut la GUI (`juce_gui_basics`, `juce_gui_extra`). `--all` couches reste bloquant. Porte unique : `bash Scripts/quality/run_quality_gate.sh`.

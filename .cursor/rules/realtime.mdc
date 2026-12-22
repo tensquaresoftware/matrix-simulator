@@ -10,7 +10,7 @@ Ce dépôt est une **app** `juce_add_gui_app`, pas un plugin. Pas de `processBlo
 
 ## Callbacks MIDI
 
-`Source/Main.cpp` : `SimulatorMainComponent` implémente `juce::MidiInputCallback`. `handleIncomingMidiMessage` tourne hors du thread message.
+`Source/MidiSession.cpp` : `MidiSession` implémente `juce::MidiInputCallback`. `handleIncomingMidiMessage` tourne hors du thread message.
 
 - Ne pas appeler la GUI directement depuis ce callback
 - Autre thread → `juce::MessageManager::callAsync` (déjà utilisé pour les logs)
