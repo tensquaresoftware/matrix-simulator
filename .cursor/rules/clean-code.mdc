@@ -39,4 +39,4 @@ Revue (pas de linter d’acteurs) : si la classe touchée gagne une nouvelle rai
 
 ## Fin de tâche
 
-Compiler, tests pertinents, `bash Scripts/quality/run_quality_gate.sh`. Si la porte échoue : corriger le finding, pas un redesign hors ticket.
+Compiler, tests pertinents, `bash Scripts/quality/run_quality_gate.sh`, puis revue courte `quality-review.mdc`. Si la porte échoue : corriger le finding, pas un redesign hors ticket.

@@ -11,15 +11,18 @@ Quand Guillaume demande si une PR / un merge / une branche est prête pour `main
 
 1. `git fetch origin main`
 2. `bash Scripts/quality/run_quality_gate.sh --base origin/main`
-3. Build du preset local. Apple Silicon Debug :
+3. Revue courte selon `quality-review.mdc`. Verdict exigé : propre, refus non.
+4. Build du preset local. Apple Silicon Debug :
 
 ```bash
 cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64
 ```
 
-4. `ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure`
-5. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). Le check requis est `ci-success`.
-6. Verdict en français : oui / non / oui sous conditions, avec les preuves
+5. `ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure`
+6. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). Le check requis est `ci-success`.
+7. Verdict en français : oui / non / oui sous conditions, avec les preuves
+
+Les seules portes ne suffisent plus à dire « prêt ». SOLID / DRY / KISS et le temps réel passent par la revue courte, pas par un score.
 
 Autre OS / arch : même esprit, preset et arbre `Builds/` correspondants.
 

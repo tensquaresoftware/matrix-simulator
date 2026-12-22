@@ -26,5 +26,6 @@ Cinq principes. Pas de faux linter « score SOLID ».
 - Portes d’abord : **couches / DIP** (headers protocole ↛ GUI) via `Scripts/quality/check_core_gui_includes.py`, et **taille de fichier** (~400 lignes utiles) via `lint_touched.py`. Porte unique : `bash Scripts/quality/run_quality_gate.sh`.
 - **OCP / LSP / ISP** : surtout en revue, pas en score automatique.
 - SRP (raison de changer / acteur) : revue. Les mots `Manager` / `Processor` / `Super` sont un signal de revue, pas un jeton interdit. Pas de score SOLID.
+- Revue courte obligatoire : `quality-review.mdc`. Une porte verte ne suffit plus.
 
 `Source/Main.cpp` mélange déjà fenêtre, MIDI et GUI, et dépasse ~400 lignes. Dette historique : ne pas la remodeler dans un ticket qui ne l’agrandit pas.

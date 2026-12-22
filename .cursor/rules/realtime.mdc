@@ -27,3 +27,5 @@ La **sûreté temps réel** gagne sur KISS, SOLID, et sur un plafond de lignes. 
 `quality-gate.json` : `realtime_callbacks` vide — pas de `processBlock`. `Scripts/quality/check_realtime.py` reste dans la porte unique `bash Scripts/quality/run_quality_gate.sh`. `--all` temps réel est diagnostic.
 
 La preuve lock-free et l’absence de course ne sont pas automatisées. Pas de grep `new` sur tout le fichier.
+
+La revue courte `quality-review.mdc` juge ce point et refuse si `handleIncomingMidiMessage` lit ou écrit un état partagé avec un autre thread sans contrat de sûreté.
