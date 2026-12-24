@@ -1,9 +1,8 @@
 ---
-title: 'Switch default macOS JUCE SDK to JUCE-9'
-type: 'chore'
-created: '2026-09-19'
-status: 'done'
-route: 'one-shot'
+ticket: story-juce-9-sdk-path
+status: done
+type: chore
+v6_key: spec-juce-9-sdk-path
 ---
 
 # Switch default macOS JUCE SDK to JUCE-9

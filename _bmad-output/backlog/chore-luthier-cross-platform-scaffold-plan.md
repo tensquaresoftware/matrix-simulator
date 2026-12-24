@@ -1,14 +1,9 @@
 ---
-title: 'Luthier-style cross-platform scaffold (GUI app)'
-type: 'chore'
-created: '2026-10-09'
-status: 'done'
-baseline_commit: '11f04ec8bccd32cf3a800cfe202df0ff872c5764'
-review_loop_iteration: 0
-context:
-  - '{project-root}/CMakeLists.txt'
-  - '{project-root}/CMakeUserPresets.json'
-  - '{project-root}/.cursor/rules/matrix-simulator-project.mdc'
+ticket: story-luthier-cross-platform-scaffold
+status: done
+type: chore
+v6_key: spec-luthier-cross-platform-scaffold
+baseline_revision: 11f04ec8bccd32cf3a800cfe202df0ff872c5764
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

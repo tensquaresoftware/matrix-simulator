@@ -1,10 +1,8 @@
 ---
-title: 'Window height resize for Status logs'
-type: 'feature'
-created: '2026-07-18'
-status: 'done'
-route: 'one-shot'
-context: []
+ticket: story-window-height-logs-resize
+status: done
+type: feature
+v6_key: spec-window-height-logs-resize
 ---
 
 # Window height resize for Status logs

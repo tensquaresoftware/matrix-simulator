@@ -1,10 +1,8 @@
 ---
-title: 'Firmware inquiry digits (no decimal)'
-type: 'bugfix'
-created: '2026-08-02'
-status: 'done'
-route: 'one-shot'
-context: []
+ticket: story-firmware-inquiry-digits
+status: done
+type: bugfix
+v6_key: spec-firmware-inquiry-digits
 ---
 
 # Firmware inquiry digits (no decimal)

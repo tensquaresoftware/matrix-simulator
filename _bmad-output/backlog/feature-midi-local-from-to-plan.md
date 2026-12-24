@@ -1,11 +1,9 @@
 ---
-title: 'MIDI From/To local app referential'
-type: 'feature'
-created: '2026-07-18'
-status: 'done'
-baseline_commit: '0f2babc058941ca09f56c141d44ba32729ef276c'
-review_loop_iteration: 0
-context: []
+ticket: story-midi-local-from-to
+status: done
+type: feature
+v6_key: spec-midi-local-from-to
+baseline_revision: 0f2babc058941ca09f56c141d44ba32729ef276c
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

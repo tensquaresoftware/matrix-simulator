@@ -1,17 +1,9 @@
 ---
-title: 'Publish three-OS Release ZIPs on tagged GitHub Releases'
-type: 'feature'
-created: '2026-12-24'
-status: 'done'
-route: 'dispatch'
-baseline_commit: 'dddba03589dfee2f39b162771ba70681e7be3b85'
-review_loop_iteration: 1
-context:
-  - '{project-root}/.github/workflows/release.yml'
-  - '{project-root}/CMakeLists.txt'
-  - '{project-root}/CMakePresets.json'
-  - '{project-root}/README.md'
-  - '{project-root}/LICENSE'
+ticket: story-github-release-zips
+status: done
+type: feature
+v6_key: spec-github-release-zips
+baseline_revision: dddba03589dfee2f39b162771ba70681e7be3b85
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

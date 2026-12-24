@@ -1,0 +1,10 @@
+# Team override for Amelia (bmad-agent-dev).
+# Amelia reads activation_steps_prepend, persistent_facts, and communication_style
+# under [agent], not under [workflow].
+
+[agent]
+persistent_facts = [
+  "Chat with Guillaume in clear French. Keep generated artifacts (specs, results, code maps, technical findings) in English unless Guillaume asks otherwise.",
+  "file:{project-root}/.cursor/rules/communication-fr.md",
+  "file:{project-root}/.cursor/rules/quick-dev-communication.mdc",
+]

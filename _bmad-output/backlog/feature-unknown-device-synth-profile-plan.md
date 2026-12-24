@@ -1,10 +1,8 @@
 ---
-title: 'Unknown Device synth profile'
-type: 'feature'
-created: '2026-07-25'
-status: 'done'
-route: 'one-shot'
-context: []
+ticket: story-unknown-device-synth-profile
+status: done
+type: feature
+v6_key: spec-unknown-device-synth-profile
 ---
 
 # Unknown Device synth profile

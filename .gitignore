@@ -62,6 +62,7 @@ Documentation/Manuals/PDF/*.pdf
 *.swp
 _local/
 .agents/
+.v6-v7-migration-backup-*/
 
 # Cursor — ignore local IDE state; version agent rules
 .cursor/*

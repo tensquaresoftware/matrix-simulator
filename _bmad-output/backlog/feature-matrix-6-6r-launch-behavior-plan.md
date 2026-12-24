@@ -1,12 +1,9 @@
 ---
-title: 'Matrix-6/6R realistic launch behavior'
-type: 'feature'
-created: '2026-10-29'
-status: 'done'
-route: 'dispatch'
-review_loop_iteration: 0
-baseline_commit: 13bf1d9d2881a0d38f6f98c219d70874e20f39a3
-context: []
+ticket: story-matrix-6-6r-launch-behavior
+status: done
+type: feature
+v6_key: spec-matrix-6-6r-launch-behavior
+baseline_revision: 13bf1d9d2881a0d38f6f98c219d70874e20f39a3
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Quick Dev — communication with Guillaume
 
-During any **quick-dev** session (`bmad-quick-dev`, or an explicit “build / fix / implement this” run that follows that workflow):
+During any **quick-dev** session (`bmad-quick-dev`, `bmad-agent-dev`, or an explicit “build / fix / implement this” run that follows that workflow):
 
 ## Language and tone
 
@@ -18,7 +18,7 @@ During any **quick-dev** session (`bmad-quick-dev`, or an explicit “build / fi
 ## Artifacts vs chat
 
 - **Chat** with Guillaume → French.
-- **Generated artifacts** (spec file, code map, suggested review order in the spec) → English (`document_output_language`), unless Guillaume asks otherwise.
+- **Generated artifacts** (spec file, code map, suggested review order in the spec) → English, unless Guillaume asks otherwise.
 
 ## Structure for important messages
 

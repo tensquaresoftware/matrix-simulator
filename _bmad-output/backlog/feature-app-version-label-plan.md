@@ -1,9 +1,8 @@
 ---
-title: 'Show app version label on button row'
-type: 'feature'
-created: '2026-09-19'
-status: 'done'
-route: 'one-shot'
+ticket: story-app-version-label
+status: done
+type: feature
+v6_key: spec-app-version-label
 ---
 
 # Show app version label on button row
