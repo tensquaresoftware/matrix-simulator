@@ -25,7 +25,7 @@ Martin : les commentaires sont au mieux un mal nécessaire. « Because they lie.
 
 ## Porte
 
-`Scripts/quality/lint_comments.py` lint le **diff**, pas tout l’arbre. Exceptions datées dans `comment-exceptions.txt`. Faux positifs possibles : corriger le commentaire ou dater l’exception, sans viser « zéro faux positif ».
+`Scripts/quality/lint_comments.py` lint le **diff**, pas tout l’arbre. Exceptions datées dans `comment-exceptions.txt`. Faux positifs possibles : corriger le commentaire ou dater l’exception, sans viser « zéro faux positif ». Le runtime installé `_bmad/` est hors porte : ces fichiers sont régénérés par l’installateur BMad.
 
 Porte unique : `bash Scripts/quality/run_quality_gate.sh`.
 
