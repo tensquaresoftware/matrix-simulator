@@ -52,6 +52,7 @@ SKIP_PARTS = {
     "third_party",
     "third-party",
     "vendor",
+    "_bmad",
     "node_modules",
     "Builds",
     "builds",
