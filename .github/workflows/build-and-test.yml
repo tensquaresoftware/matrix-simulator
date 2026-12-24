@@ -137,6 +137,10 @@ jobs:
             test -x "${{ matrix.artefacts }}/Matrix-Simulator"
           fi
 
+      - name: Run packer unit tests
+        if: runner.os == 'macOS' || runner.os == 'Linux'
+        run: python3 -m unittest discover -s Scripts/release/tests -v
+
   ci-success:
     name: ci-success
     needs: [quality-gate, build-and-test]

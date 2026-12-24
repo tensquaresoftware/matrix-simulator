@@ -1,0 +1,236 @@
+# Matrix-Simulator release — JUCE GUI app (juce_add_gui_app).
+# Tag-only. Require a stable tag on origin/main and green ci-success,
+# rebuild Release on macOS Universal / Windows / Linux, then pack ZIPs.
+# Publish only when every required ZIP exists. Copies stay OFF. JUCE 9.0.7.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+
+permissions:
+  contents: write
+  checks: read
+
+env:
+  JUCE_VERSION: "9.0.7"
+
+jobs:
+  validate-tag:
+    name: validate-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag matches CMake version
+        run: python3 Scripts/release/prepare_release.py validate-tag --tag "${GITHUB_REF_NAME}"
+
+      - name: Require tagged commit on origin/main
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          python3 Scripts/release/prepare_release.py require-on-main --sha "${GITHUB_SHA}"
+
+  require-ci-success:
+    name: require-ci-success
+    needs: [validate-tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Require green ci-success on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" \
+            --jq '.check_runs[]? | select(.name=="ci-success") | [.completed_at, .conclusion] | @tsv' \
+            | python3 Scripts/release/prepare_release.py require-ci-success
+
+  build-release:
+    name: build-release (${{ matrix.os }})
+    needs: [require-ci-success]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: macos
+            preset: macos-release-universal
+            test_dir: Builds/macOS/Universal/Release
+            artefacts: Builds/macOS/Universal/Release/Matrix-Simulator_artefacts/Release
+          - os: windows-latest
+            platform: windows
+            preset: windows-release
+            test_dir: Builds/Windows
+            artefacts: Builds/Windows/Matrix-Simulator_artefacts/Release
+          - os: ubuntu-latest
+            platform: linux
+            preset: linux-release
+            test_dir: Builds/Linux/Release
+            artefacts: Builds/Linux/Release/Matrix-Simulator_artefacts/Release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache JUCE
+        id: cache-juce
+        uses: actions/cache@v5
+        with:
+          path: JUCE
+          key: juce-${{ env.JUCE_VERSION }}-${{ runner.os }}
+
+      - name: Checkout JUCE
+        if: steps.cache-juce.outputs.cache-hit != 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_VERSION }}
+          path: JUCE
+
+      - name: Ensure Ninja on macOS
+        if: runner.os == 'macOS'
+        run: command -v ninja >/dev/null || brew install ninja
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libasound2-dev \
+            libjack-jackd2-dev \
+            ladspa-sdk \
+            libcurl4-openssl-dev \
+            libfreetype6-dev \
+            libfontconfig1-dev \
+            libx11-dev \
+            libxi-dev \
+            libxcomposite-dev \
+            libxcursor-dev \
+            libxext-dev \
+            libxinerama-dev \
+            libxrandr-dev \
+            libxrender-dev \
+            libglu1-mesa-dev \
+            mesa-common-dev \
+            libegl-dev \
+            libglib2.0-dev
+
+      - name: Configure, build, test
+        shell: bash
+        env:
+          JUCE_DIR: ${{ github.workspace }}/JUCE
+        run: |
+          set -euo pipefail
+          cmake --preset "${{ matrix.preset }}" \
+            -DUSER_COPY_TO_ARTEFACTS_DIR=OFF
+          cmake --build --preset "${{ matrix.preset }}"
+          cmake --build --preset "${{ matrix.preset }}" --target Matrix-Simulator_Tests
+          ctest --test-dir "${{ matrix.test_dir }}" --output-on-failure -C Release
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            test -d "${{ matrix.artefacts }}/Matrix-Simulator.app"
+            ARCHS="$(lipo -archs "${{ matrix.artefacts }}/Matrix-Simulator.app/Contents/MacOS/Matrix-Simulator")"
+            echo "Universal architectures: ${ARCHS}"
+            echo "${ARCHS}" | grep -q "arm64"
+            echo "${ARCHS}" | grep -q "x86_64"
+          elif [ "${{ runner.os }}" = "Windows" ]; then
+            test -f "${{ matrix.artefacts }}/Matrix-Simulator.exe"
+          else
+            test -x "${{ matrix.artefacts }}/Matrix-Simulator"
+          fi
+
+      - name: Install Typst
+        uses: typst-community/setup-typst@v5
+        with:
+          typst-version: "0.15.1"
+
+      - name: Compile user manuals (FR + EN)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash Documentation/Manuals/compile-fr.sh
+          bash Documentation/Manuals/compile-en.sh
+          test -s Documentation/Manuals/PDF/Matrix-Simulator-Manuel-Utilisateur.pdf
+          test -s Documentation/Manuals/PDF/Matrix-Simulator-User-Manual.pdf
+
+      - name: Pack release ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          PY=""
+          for candidate in python3 python py; do
+            if command -v "${candidate}" >/dev/null 2>&1 \
+              && "${candidate}" -c "import sys" >/dev/null 2>&1; then
+              PY="${candidate}"
+              break
+            fi
+          done
+          if [ -z "${PY}" ]; then
+            echo "No usable Python interpreter that can import sys."
+            exit 1
+          fi
+          "${PY}" Scripts/release/prepare_release.py pack \
+            --platform "${{ matrix.platform }}" \
+            --version "${GITHUB_REF_NAME}"
+
+      - name: Upload release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-zip-${{ matrix.platform }}
+          path: _local/releases/${{ github.ref_name }}/Matrix-Simulator-${{ github.ref_name }}-*.zip
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    needs: [validate-tag, require-ci-success, build-release]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Required release legs passed
+        env:
+          VALIDATE_TAG: ${{ needs.validate-tag.result }}
+          REQUIRE_CI: ${{ needs.require-ci-success.result }}
+          BUILD_RELEASE: ${{ needs.build-release.result }}
+        run: |
+          set -euo pipefail
+          echo "validate-tag=${VALIDATE_TAG}"
+          echo "require-ci-success=${REQUIRE_CI}"
+          echo "build-release=${BUILD_RELEASE}"
+          python3 Scripts/release/prepare_release.py require-jobs \
+            --validate-tag "${VALIDATE_TAG}" \
+            --require-ci-success "${REQUIRE_CI}" \
+            --build-release "${BUILD_RELEASE}"
+
+      - name: Download release ZIPs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-zip-*
+          merge-multiple: true
+          path: _local/releases/${{ github.ref_name }}
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 Scripts/release/prepare_release.py publish --tag "${GITHUB_REF_NAME}"

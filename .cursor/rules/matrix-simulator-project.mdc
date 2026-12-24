@@ -9,7 +9,7 @@ alwaysApply: true
 
 - macOS Tahoe, Xcode 26, CMake, **JUCE 9** (`JUCE_DIR` ou install standard)
 - Builds dans `Builds/` — **pas** `build/` à la racine ; presets publics `CMakePresets.json` (macOS / Windows / Linux)
-- Dossiers projet en **PascalCase** : `Source/`, `Docs/`, `Builds/`
+- Dossiers projet en **PascalCase** : `Source/`, `Documentation/`, `Builds/`
 - IDE / agent : **Cursor Pro+**
 - Nature : app **standalone** GUI (`juce_add_gui_app`, pas un plugin VST/AU) — Device Inquiry MIDI
 - Sidecar `.luthier.json`. Copies artefacts opt-in, OFF par défaut. Linux JUCE : `JUCE_DIR` ou `/usr/local/JUCE`

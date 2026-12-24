@@ -3,6 +3,7 @@
 Version: 1.4.0  
 Changelog: [CHANGELOG.md](CHANGELOG.md)  
 License: [LICENSE](LICENSE)  
+User manuals: English and French PDFs (Typst sources under `Documentation/Manuals/`; compiled PDFs ship in GitHub Release ZIPs)  
 Manufacturer: Ten Square Software  
 Type: Standalone GUI app (`juce_add_gui_app`) — not an AU/VST3 plugin
 
@@ -155,6 +156,63 @@ ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
 
 GUI layout and IAC / OS MIDI ports stay manual checks.
 
+### Tagged release gate
+
+A tag `X.Y.Z` (no `v` prefix) runs `.github/workflows/release.yml`. The tag must equal the CMake version in `CMakeLists.txt`. The tagged commit must be on `main` with green `ci-success`. CI then rebuilds the public Release presets, replays CTest, packs one ZIP per OS, and creates a public GitHub Release.
+
+Release assets for version `X.Y.Z`:
+
+- `Matrix-Simulator-X.Y.Z-macOS.zip` — Universal build (Apple Silicon and Intel)
+- `Matrix-Simulator-X.Y.Z-Windows.zip`
+- `Matrix-Simulator-X.Y.Z-Linux.zip`
+- `SHA256SUMS.txt`
+
+Each ZIP contains the platform app, `LICENSE`, a short `README.txt`, and the English and French user manuals under `Documentation/`.
+
+Verify one downloaded ZIP against its line in `SHA256SUMS.txt`. On macOS:
+
+```bash
+grep 'Matrix-Simulator-X.Y.Z-macOS.zip' SHA256SUMS.txt | shasum -a 256 -c
+```
+
+On Linux, `sha256sum -c` is equivalent. On Windows:
+
+```powershell
+certutil -hashfile Matrix-Simulator-X.Y.Z-Windows.zip SHA256
+Get-FileHash Matrix-Simulator-X.Y.Z-Windows.zip -Algorithm SHA256
+```
+
+Compare the printed digest with the matching `SHA256SUMS.txt` line.
+
+Local one-machine Release builds use the public presets. CI is the three-OS path.
+
+macOS Apple Silicon (or Universal on either Mac):
+
+```bash
+cmake --preset macos-release-universal && cmake --build --preset macos-release-universal
+```
+
+Windows:
+
+```powershell
+cmake --preset windows-release
+cmake --build --preset windows-release --config Release
+```
+
+Linux:
+
+```bash
+cmake --preset linux-release && cmake --build --preset linux-release
+```
+
+Keep `macos-release-arm64` and `macos-release-x86_64` for local single-architecture builds.
+
+First open after download:
+
+- **macOS:** extract with Finder, Archive Utility, or `ditto -x -k`. Do not use the `unzip` CLI; it can break the ad-hoc signature. The app is not notarized. If Gatekeeper blocks it, open **System Settings → Privacy & Security**, then choose **Open Anyway**.
+- **Windows:** enter the extracted `Matrix-Simulator-X.Y.Z-Windows` folder, then run `Matrix-Simulator.exe`. If SmartScreen warns, choose **More info**, then **Run anyway**.
+- **Linux:** enter the extracted `Matrix-Simulator-X.Y.Z-Linux` folder, then `chmod +x Matrix-Simulator` and `./Matrix-Simulator`.
+
 ### Quality gate
 
 From the repo root:
@@ -162,6 +220,17 @@ From the repo root:
 ```bash
 bash Scripts/quality/run_quality_gate.sh
 ```
+
+### User manuals
+
+Typst sources live under `Documentation/Manuals/`. Compile the English and French PDFs with:
+
+```bash
+bash Documentation/Manuals/compile-en.sh
+bash Documentation/Manuals/compile-fr.sh
+```
+
+Requires [Typst](https://typst.app/docs/). GitHub Release ZIPs include both PDFs under `Documentation/`. The compiled PDFs are generated and are not stored in Git.
 
 ## Usage
 

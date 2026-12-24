@@ -55,3 +55,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-matrix-6-6r-launch-behavior.md`
   summary: Unit-test the Main.cpp SysEx send path (Inquiry reply / Master dump actually leaving midiOutput_), not only planSysexResponse.
   evidence: Matrix6LaunchBehaviorTests pin planner and helpers only; a sendMessageNow omission would stay green; project keeps IAC/MIDI ports out of unit tests and relies on human Control pairing.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-github-release-zips.md`
+  summary: Prove on a Windows runner that Release pack finds a working Python, not the Microsoft Store python3 stub.
+  evidence: maybe-false medium — `command -v python3` can succeed for the Store alias; no Windows pack log exists yet.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-github-release-zips.md`
+  summary: Exercise the Universal Release lipo check on the merge path, not only on a later tag.
+  evidence: PR CI still builds macos-debug-arm64; both Mach-O slices are proven only when a tag rebuilds macos-release-universal.
