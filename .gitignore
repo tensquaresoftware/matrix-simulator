@@ -52,6 +52,9 @@ CMakeUserPresets.json
 *.pdb
 *.dSYM
 
+# User manuals — generated Typst PDF
+Documentation/Manuals/PDF/*.pdf
+
 # Temporary / local
 *.log
 *~

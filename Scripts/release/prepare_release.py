@@ -45,6 +45,16 @@ APP_NAMES = {
     "windows": "Matrix-Simulator.exe",
     "linux": "Matrix-Simulator",
 }
+MANUAL_PDFS = (
+    (
+        Path("Documentation/Manuals/PDF/Matrix-Simulator-User-Manual.pdf"),
+        Path("Documentation/Matrix-Simulator-User-Manual.pdf"),
+    ),
+    (
+        Path("Documentation/Manuals/PDF/Matrix-Simulator-Manuel-Utilisateur.pdf"),
+        Path("Documentation/Matrix-Simulator-Manuel-Utilisateur.pdf"),
+    ),
+)
 ZIP_LABEL_TO_PLATFORM = {label: platform for platform, label in ZIP_LABEL.items()}
 
 
@@ -132,7 +142,9 @@ def readme_text(version: str, platform: str) -> str:
             "  ./Matrix-Simulator\n"
         )
     footer = (
-        "\nOfficial binaries are free to use, including commercial music "
+        "\nUser manuals: Documentation/Matrix-Simulator-User-Manual.pdf and "
+        "Documentation/Matrix-Simulator-Manuel-Utilisateur.pdf.\n"
+        "Official binaries are free to use, including commercial music "
         "production. See LICENSE for terms, including redistribution limits.\n"
     )
     return header + body + footer
@@ -181,6 +193,19 @@ def require_universal_macos_app(app: Path) -> None:
         )
 
 
+def copy_user_manuals(folder: Path, root: Path) -> None:
+    destination_dir = folder / "Documentation"
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    for source_rel, dest_rel in MANUAL_PDFS:
+        source = root / source_rel
+        if not source.is_file() or source.stat().st_size == 0:
+            raise ReleaseError(
+                f"Missing user manual: {source}. Compile with "
+                "Documentation/Manuals/compile-en.sh and compile-fr.sh."
+            )
+        shutil.copy2(source, folder / dest_rel)
+
+
 def write_stage_docs(folder: Path, root: Path, version: str, platform: str) -> None:
     license_src = root / "LICENSE"
     if not license_src.is_file():
@@ -189,6 +214,7 @@ def write_stage_docs(folder: Path, root: Path, version: str, platform: str) -> N
     (folder / "README.txt").write_text(
         readme_text(version, platform), encoding="utf-8"
     )
+    copy_user_manuals(folder, root)
 
 
 def prepare_stage_folder(
@@ -305,7 +331,13 @@ def require_zip_payload(path: Path, version: str, platform: str) -> None:
     if bad is not None:
         raise ReleaseError(f"ZIP archive failed integrity check: {path.name}")
     folder = stage_folder_name(version, platform)
-    required = (APP_NAMES[platform], "LICENSE", "README.txt")
+    required = (
+        APP_NAMES[platform],
+        "LICENSE",
+        "README.txt",
+        "Documentation/Matrix-Simulator-User-Manual.pdf",
+        "Documentation/Matrix-Simulator-Manuel-Utilisateur.pdf",
+    )
     missing = [member for member in required if not zip_has_member(names, folder, member)]
     if missing:
         raise ReleaseError(
@@ -355,8 +387,8 @@ def release_notes(tag: str) -> str:
     return (
         f"Matrix-Simulator {tag} standalone builds: macOS Universal "
         "(Apple Silicon and Intel), Windows, and Linux. Each ZIP contains "
-        "the platform app, LICENSE, and README.txt. See README.txt for "
-        "first-open steps."
+        "the platform app, LICENSE, README.txt, and the English and French "
+        "user manuals. See README.txt for first-open steps."
     )
 
 

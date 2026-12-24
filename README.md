@@ -3,6 +3,7 @@
 Version: 1.4.0  
 Changelog: [CHANGELOG.md](CHANGELOG.md)  
 License: [LICENSE](LICENSE)  
+User manuals: English and French PDFs (Typst sources under `Documentation/Manuals/`; compiled PDFs ship in GitHub Release ZIPs)  
 Manufacturer: Ten Square Software  
 Type: Standalone GUI app (`juce_add_gui_app`) — not an AU/VST3 plugin
 
@@ -166,7 +167,7 @@ Release assets for version `X.Y.Z`:
 - `Matrix-Simulator-X.Y.Z-Linux.zip`
 - `SHA256SUMS.txt`
 
-Each ZIP contains the platform app, `LICENSE`, and a short `README.txt`.
+Each ZIP contains the platform app, `LICENSE`, a short `README.txt`, and the English and French user manuals under `Documentation/`.
 
 Verify one downloaded ZIP against its line in `SHA256SUMS.txt`. On macOS:
 
@@ -219,6 +220,17 @@ From the repo root:
 ```bash
 bash Scripts/quality/run_quality_gate.sh
 ```
+
+### User manuals
+
+Typst sources live under `Documentation/Manuals/`. Compile the English and French PDFs with:
+
+```bash
+bash Documentation/Manuals/compile-en.sh
+bash Documentation/Manuals/compile-fr.sh
+```
+
+Requires [Typst](https://typst.app/docs/). GitHub Release ZIPs include both PDFs under `Documentation/`. The compiled PDFs are generated and are not stored in Git.
 
 ## Usage
 

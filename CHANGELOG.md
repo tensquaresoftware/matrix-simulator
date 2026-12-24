@@ -8,6 +8,7 @@ The format is based on Keep a Changelog.
 
 - Gate tagged releases on green `ci-success`, then rebuild Release on macOS, Windows, and Linux.
 - Publish tagged GitHub Releases with Universal macOS, Windows, and Linux ZIPs, plus `SHA256SUMS.txt`.
+- Ship English and French user-manual PDFs in each release ZIP.
 - Require each chantier to land on a dedicated branch; keep `main` for green PR merges.
 
 ## 1.4.0 - 2026-12-22

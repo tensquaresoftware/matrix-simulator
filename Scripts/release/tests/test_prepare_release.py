@@ -42,6 +42,10 @@ def write_repo(root: Path, version: str = "1.4.0") -> None:
         f"project(Matrix-Simulator VERSION {version})\n", encoding="utf-8"
     )
     (root / "LICENSE").write_text("Test LICENSE\n", encoding="utf-8")
+    manuals = root / "Documentation" / "Manuals" / "PDF"
+    manuals.mkdir(parents=True)
+    (manuals / "Matrix-Simulator-User-Manual.pdf").write_bytes(b"%PDF-en")
+    (manuals / "Matrix-Simulator-Manuel-Utilisateur.pdf").write_bytes(b"%PDF-fr")
 
 
 def platform_from_zip_path(path: Path) -> str:
@@ -59,6 +63,13 @@ def write_release_zip(path: Path, version: str = "1.4.0", platform: str | None =
             archive.writestr(f"{folder}/{app}", b"bin")
         archive.writestr(f"{folder}/LICENSE", "LICENSE")
         archive.writestr(f"{folder}/README.txt", "README")
+        archive.writestr(
+            f"{folder}/Documentation/Matrix-Simulator-User-Manual.pdf", b"%PDF-en"
+        )
+        archive.writestr(
+            f"{folder}/Documentation/Matrix-Simulator-Manuel-Utilisateur.pdf",
+            b"%PDF-fr",
+        )
 
 
 def write_fake_zip(path: Path, payload: bytes = b"zip-bytes") -> None:
@@ -138,6 +149,18 @@ class DefaultPathTests(unittest.TestCase):
 
 
 class PackTests(unittest.TestCase):
+    def test_missing_user_manual_fails_pack(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_repo(root)
+            (root / "Documentation/Manuals/PDF/Matrix-Simulator-User-Manual.pdf").unlink()
+            binary = root / "Matrix-Simulator"
+            binary.write_bytes(b"linux-binary")
+            with self.assertRaises(release.ReleaseError) as raised:
+                release.pack_release(root, "linux", "1.4.0", binary, root / "out")
+            self.assertIn("Missing user manual", str(raised.exception))
+            self.assertFalse(any((root / "out").glob("*.zip")))
+
     def test_missing_artefact_fails_pack(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -171,6 +194,15 @@ class PackTests(unittest.TestCase):
             self.assertTrue(any(name.endswith("Matrix-Simulator") for name in names))
             self.assertTrue(any(name.endswith("LICENSE") for name in names))
             self.assertTrue(any(name.endswith("README.txt") for name in names))
+            self.assertTrue(
+                any(name.endswith("Matrix-Simulator-User-Manual.pdf") for name in names)
+            )
+            self.assertTrue(
+                any(
+                    name.endswith("Matrix-Simulator-Manuel-Utilisateur.pdf")
+                    for name in names
+                )
+            )
             self.assertEqual(zip_path.name, "Matrix-Simulator-1.4.0-Linux.zip")
 
     def test_windows_zip_name_and_contents(self) -> None:
@@ -348,6 +380,7 @@ class ChecksumAndPublishTests(unittest.TestCase):
             self.assertEqual(captured, [argv])
             self.assertIn("Universal", release.release_notes("1.4.0"))
             self.assertIn("README.txt", release.release_notes("1.4.0"))
+            self.assertIn("user manuals", release.release_notes("1.4.0"))
             self.assertIn("first-open", release.release_notes("1.4.0"))
 
     def test_missing_zip_blocks_publish(self) -> None:
@@ -496,6 +529,15 @@ class WorkflowContractTests(unittest.TestCase):
     def test_failed_release_leg_blocks_publish(self) -> None:
         self.assertIn("prepare_release.py require-jobs", self.text)
         self.assertIn("if: ${{ always() && !cancelled() }}", self.text)
+
+    def test_release_compiles_user_manuals_before_pack(self) -> None:
+        self.assertIn("typst-community/setup-typst@v5", self.text)
+        self.assertIn("Documentation/Manuals/compile-fr.sh", self.text)
+        self.assertIn("Documentation/Manuals/compile-en.sh", self.text)
+        self.assertIn(
+            "test -s Documentation/Manuals/PDF/Matrix-Simulator-User-Manual.pdf",
+            self.text,
+        )
 
 
 class HappyPathNameTests(unittest.TestCase):
