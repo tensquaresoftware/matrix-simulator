@@ -1,10 +1,7 @@
-# Matrix-Simulator release gate — JUCE GUI app (juce_add_gui_app).
-# Do not continue unless ci-success is green on the tagged commit.
-# Rebuild Release on macOS / Windows / Linux and replay ctest.
-# This is not a plugin Standalone format.
-# A skipped check is not success. ZIP, signing, and GitHub Release assets
-# stay product work. This file does not zip or publish.
-# JUCE pin: 9.0.7. Copies stay OFF. JUCE_DIR is the CI checkout.
+# Matrix-Simulator release — JUCE GUI app (juce_add_gui_app).
+# Tag-only. Require a stable tag on origin/main and green ci-success,
+# rebuild Release on macOS Universal / Windows / Linux, then pack ZIPs.
+# Publish only when every required ZIP exists. Copies stay OFF. JUCE 9.0.7.
 
 name: Release
 
@@ -21,8 +18,28 @@ env:
   JUCE_VERSION: "9.0.7"
 
 jobs:
+  validate-tag:
+    name: validate-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag matches CMake version
+        run: python3 Scripts/release/prepare_release.py validate-tag --tag "${GITHUB_REF_NAME}"
+
+      - name: Require tagged commit on origin/main
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          python3 Scripts/release/prepare_release.py require-on-main --sha "${GITHUB_SHA}"
+
   require-ci-success:
     name: require-ci-success
+    needs: [validate-tag]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,15 +52,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          CONCLUSION="$(
-            gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs" \
-              --jq '[.check_runs[] | select(.name=="ci-success")] | sort_by(.completed_at) | last | .conclusion // empty'
-          )"
-          echo "ci-success conclusion=${CONCLUSION}"
-          if [ "${CONCLUSION}" != "success" ]; then
-            echo "Release blocked: ci-success is not green on this commit."
-            exit 1
-          fi
+          gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" \
+            --jq '.check_runs[]? | select(.name=="ci-success") | [.completed_at, .conclusion] | @tsv' \
+            | python3 Scripts/release/prepare_release.py require-ci-success
 
   build-release:
     name: build-release (${{ matrix.os }})
@@ -55,14 +67,17 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            preset: macos-release-arm64
-            test_dir: Builds/macOS/ARM/Release
-            artefacts: Builds/macOS/ARM/Release/Matrix-Simulator_artefacts/Release
+            platform: macos
+            preset: macos-release-universal
+            test_dir: Builds/macOS/Universal/Release
+            artefacts: Builds/macOS/Universal/Release/Matrix-Simulator_artefacts/Release
           - os: windows-latest
+            platform: windows
             preset: windows-release
             test_dir: Builds/Windows
             artefacts: Builds/Windows/Matrix-Simulator_artefacts/Release
           - os: ubuntu-latest
+            platform: linux
             preset: linux-release
             test_dir: Builds/Linux/Release
             artefacts: Builds/Linux/Release/Matrix-Simulator_artefacts/Release
@@ -130,30 +145,78 @@ jobs:
           ctest --test-dir "${{ matrix.test_dir }}" --output-on-failure -C Release
           if [ "${{ runner.os }}" = "macOS" ]; then
             test -d "${{ matrix.artefacts }}/Matrix-Simulator.app"
+            ARCHS="$(lipo -archs "${{ matrix.artefacts }}/Matrix-Simulator.app/Contents/MacOS/Matrix-Simulator")"
+            echo "Universal architectures: ${ARCHS}"
+            echo "${ARCHS}" | grep -q "arm64"
+            echo "${ARCHS}" | grep -q "x86_64"
           elif [ "${{ runner.os }}" = "Windows" ]; then
             test -f "${{ matrix.artefacts }}/Matrix-Simulator.exe"
           else
             test -x "${{ matrix.artefacts }}/Matrix-Simulator"
           fi
 
+      - name: Pack release ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          PY=""
+          for candidate in python3 python py; do
+            if command -v "${candidate}" >/dev/null 2>&1 \
+              && "${candidate}" -c "import sys" >/dev/null 2>&1; then
+              PY="${candidate}"
+              break
+            fi
+          done
+          if [ -z "${PY}" ]; then
+            echo "No usable Python interpreter that can import sys."
+            exit 1
+          fi
+          "${PY}" Scripts/release/prepare_release.py pack \
+            --platform "${{ matrix.platform }}" \
+            --version "${GITHUB_REF_NAME}"
+
+      - name: Upload release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-zip-${{ matrix.platform }}
+          path: _local/releases/${{ github.ref_name }}/Matrix-Simulator-${{ github.ref_name }}-*.zip
+          if-no-files-found: error
+
   publish:
     name: publish
-    needs: [require-ci-success, build-release]
+    needs: [validate-tag, require-ci-success, build-release]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
       - name: Required release legs passed
         env:
+          VALIDATE_TAG: ${{ needs.validate-tag.result }}
           REQUIRE_CI: ${{ needs.require-ci-success.result }}
           BUILD_RELEASE: ${{ needs.build-release.result }}
         run: |
           set -euo pipefail
+          echo "validate-tag=${VALIDATE_TAG}"
           echo "require-ci-success=${REQUIRE_CI}"
           echo "build-release=${BUILD_RELEASE}"
-          if [ "${REQUIRE_CI}" != "success" ] || [ "${BUILD_RELEASE}" != "success" ]; then
-            echo "Release blocked: a required job did not succeed."
-            exit 1
-          fi
-          echo "Required release legs passed. ZIP, signing, and GitHub assets stay product work."
-          echo "This workflow does not zip, sign, or upload Release assets."
+          python3 Scripts/release/prepare_release.py require-jobs \
+            --validate-tag "${VALIDATE_TAG}" \
+            --require-ci-success "${REQUIRE_CI}" \
+            --build-release "${BUILD_RELEASE}"
+
+      - name: Download release ZIPs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-zip-*
+          merge-multiple: true
+          path: _local/releases/${{ github.ref_name }}
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 Scripts/release/prepare_release.py publish --tag "${GITHUB_REF_NAME}"

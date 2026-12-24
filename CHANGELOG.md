@@ -6,7 +6,8 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
-- Gate tagged releases on green `ci-success`, then rebuild Release on macOS, Windows, and Linux. ZIP packaging stays later product work.
+- Gate tagged releases on green `ci-success`, then rebuild Release on macOS, Windows, and Linux.
+- Publish tagged GitHub Releases with Universal macOS, Windows, and Linux ZIPs, plus `SHA256SUMS.txt`.
 - Require each chantier to land on a dedicated branch; keep `main` for green PR merges.
 
 ## 1.4.0 - 2026-12-22

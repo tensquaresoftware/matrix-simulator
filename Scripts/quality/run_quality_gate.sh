@@ -118,6 +118,14 @@ if [ "$ALL" = true ]; then
   python3 "$LINT_CPP" --root "$ROOT" --all
   python3 "$CHECK_LAYERS" --root "$ROOT" --all
   python3 "$CHECK_REALTIME" --root "$ROOT" --all
+  PACKER_TESTS="$ROOT/Scripts/release/tests"
+  if [ ! -d "$PACKER_TESTS" ]; then
+    echo "Missing packer unit tests: $PACKER_TESTS" >&2
+    exit 2
+  fi
+  echo
+  echo "== packer unit tests =="
+  python3 -m unittest discover -s "$PACKER_TESTS" -v
   exit 0
 fi
 
@@ -130,6 +138,15 @@ else
   python3 "$CHECK_LAYERS" --root "$ROOT" --base "$BASE"
 fi
 python3 "$CHECK_REALTIME" --root "$ROOT" --base "$BASE"
+
+PACKER_TESTS="$ROOT/Scripts/release/tests"
+if [ ! -d "$PACKER_TESTS" ]; then
+  echo "Missing packer unit tests: $PACKER_TESTS" >&2
+  exit 2
+fi
+echo
+echo "== packer unit tests =="
+python3 -m unittest discover -s "$PACKER_TESTS" -v
 
 echo
 echo "Quality gate OK."
