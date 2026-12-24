@@ -1,0 +1,159 @@
+# Matrix-Simulator release gate — JUCE GUI app (juce_add_gui_app).
+# Do not continue unless ci-success is green on the tagged commit.
+# Rebuild Release on macOS / Windows / Linux and replay ctest.
+# This is not a plugin Standalone format.
+# A skipped check is not success. ZIP, signing, and GitHub Release assets
+# stay product work. This file does not zip or publish.
+# JUCE pin: 9.0.7. Copies stay OFF. JUCE_DIR is the CI checkout.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+
+permissions:
+  contents: write
+  checks: read
+
+env:
+  JUCE_VERSION: "9.0.7"
+
+jobs:
+  require-ci-success:
+    name: require-ci-success
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Require green ci-success on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CONCLUSION="$(
+            gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs" \
+              --jq '[.check_runs[] | select(.name=="ci-success")] | sort_by(.completed_at) | last | .conclusion // empty'
+          )"
+          echo "ci-success conclusion=${CONCLUSION}"
+          if [ "${CONCLUSION}" != "success" ]; then
+            echo "Release blocked: ci-success is not green on this commit."
+            exit 1
+          fi
+
+  build-release:
+    name: build-release (${{ matrix.os }})
+    needs: [require-ci-success]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            preset: macos-release-arm64
+            test_dir: Builds/macOS/ARM/Release
+            artefacts: Builds/macOS/ARM/Release/Matrix-Simulator_artefacts/Release
+          - os: windows-latest
+            preset: windows-release
+            test_dir: Builds/Windows
+            artefacts: Builds/Windows/Matrix-Simulator_artefacts/Release
+          - os: ubuntu-latest
+            preset: linux-release
+            test_dir: Builds/Linux/Release
+            artefacts: Builds/Linux/Release/Matrix-Simulator_artefacts/Release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache JUCE
+        id: cache-juce
+        uses: actions/cache@v5
+        with:
+          path: JUCE
+          key: juce-${{ env.JUCE_VERSION }}-${{ runner.os }}
+
+      - name: Checkout JUCE
+        if: steps.cache-juce.outputs.cache-hit != 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: juce-framework/JUCE
+          ref: ${{ env.JUCE_VERSION }}
+          path: JUCE
+
+      - name: Ensure Ninja on macOS
+        if: runner.os == 'macOS'
+        run: command -v ninja >/dev/null || brew install ninja
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libasound2-dev \
+            libjack-jackd2-dev \
+            ladspa-sdk \
+            libcurl4-openssl-dev \
+            libfreetype6-dev \
+            libfontconfig1-dev \
+            libx11-dev \
+            libxi-dev \
+            libxcomposite-dev \
+            libxcursor-dev \
+            libxext-dev \
+            libxinerama-dev \
+            libxrandr-dev \
+            libxrender-dev \
+            libglu1-mesa-dev \
+            mesa-common-dev \
+            libegl-dev \
+            libglib2.0-dev
+
+      - name: Configure, build, test
+        shell: bash
+        env:
+          JUCE_DIR: ${{ github.workspace }}/JUCE
+        run: |
+          set -euo pipefail
+          cmake --preset "${{ matrix.preset }}" \
+            -DUSER_COPY_TO_ARTEFACTS_DIR=OFF
+          cmake --build --preset "${{ matrix.preset }}"
+          cmake --build --preset "${{ matrix.preset }}" --target Matrix-Simulator_Tests
+          ctest --test-dir "${{ matrix.test_dir }}" --output-on-failure -C Release
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            test -d "${{ matrix.artefacts }}/Matrix-Simulator.app"
+          elif [ "${{ runner.os }}" = "Windows" ]; then
+            test -f "${{ matrix.artefacts }}/Matrix-Simulator.exe"
+          else
+            test -x "${{ matrix.artefacts }}/Matrix-Simulator"
+          fi
+
+  publish:
+    name: publish
+    needs: [require-ci-success, build-release]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Required release legs passed
+        env:
+          REQUIRE_CI: ${{ needs.require-ci-success.result }}
+          BUILD_RELEASE: ${{ needs.build-release.result }}
+        run: |
+          set -euo pipefail
+          echo "require-ci-success=${REQUIRE_CI}"
+          echo "build-release=${BUILD_RELEASE}"
+          if [ "${REQUIRE_CI}" != "success" ] || [ "${BUILD_RELEASE}" != "success" ]; then
+            echo "Release blocked: a required job did not succeed."
+            exit 1
+          fi
+          echo "Required release legs passed. ZIP, signing, and GitHub assets stay product work."
+          echo "This workflow does not zip, sign, or upload Release assets."
